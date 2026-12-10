@@ -4683,3 +4683,4 @@ while rodando:
     dt = relogio.tick(60) / 1000
 
 pygame.quit()
+#acabou
