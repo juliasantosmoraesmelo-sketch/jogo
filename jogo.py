@@ -12,7 +12,6 @@ relogio = pygame.time.Clock()
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 
-# ---------- Fonte pixel art ----------
 def achar_fonte_pixel():
     """Procura na pasta do jogo um arquivo .ttf/.otf com 'pix32' no nome."""
     for nome in os.listdir(PASTA):
@@ -30,7 +29,6 @@ def criar_fonte(tamanho):
         return pygame.font.Font(CAMINHO_FONTE, tamanho)
     return pygame.font.SysFont("couriernew", tamanho, bold=True)
 
-# Tamanhos das letras (se achar grande ou pequeno demais, mude estes números)
 fonte_micro = criar_fonte(12)
 fonte_mini = criar_fonte(14)
 fonte_peq = criar_fonte(16)
@@ -39,15 +37,13 @@ fonte_titulo = criar_fonte(24)
 fonte_hud = criar_fonte(28)
 fonte_hud_peq = criar_fonte(20)
 
-# Ajuste para o lugar da tela do monitor (o cenário desenhado acompanha este retângulo)
 TELA_PC = pygame.Rect(340, 140, 600, 380)
 
-# Mude para True se quiser usar as suas imagens no lugar das desenhadas pelo código
-USAR_ESCRITORIO_PNG = False   # escritorio.png
-USAR_TELA_PNG = False         # tela_fundo.png
+USAR_ESCRITORIO_PNG = False   
+USAR_TELA_PNG = False         
 
-TAM_APP = 48                  # tamanho dos quadrados dos aplicativos
-BARRA_H = 28                  # altura da barra de tarefas
+TAM_APP = 48                  
+BARRA_H = 28                 
 
 BRANCO = (255, 255, 255)
 VERDE = (60, 200, 90)
@@ -57,27 +53,22 @@ COR_BORDA = (90, 100, 120)
 COR_HOVER = (70, 110, 190)
 SOMBRA = (20, 12, 40)
 
-# ---------- Regras do jogo ----------
-JORNADA_MIN = 480          # 8h às 12h e 13h às 17h = 8h de trabalho
+JORNADA_MIN = 480         
 DIAS_TOTAIS = 5
-ENERGIA_DIA1 = 100         # energia no começo do dia 1
-ENERGIA_SONO = 100         # ao dormir (de um dia para o outro) o jogador recupera 100%
-ENERGIA_DESLOCAMENTO = 20  # e perde 20% no começo de cada dia para chegar ao trabalho
-ENERGIA_MAX = 150          # teto da energia acumulada (também vale para a passagem de dia)
-CAFE_A_CADA_MIN = 120      # um café a cada 2h trabalhadas
-CAFE_PCT = 2.5             # energia ganha por café
+ENERGIA_DIA1 = 100         
+ENERGIA_SONO = 100         
+ENERGIA_DESLOCAMENTO = 20  
+ENERGIA_MAX = 150          
+CAFE_A_CADA_MIN = 120    
+CAFE_PCT = 2.5             
 CAFES_MAX_DIA = 4
-PONTOS_DESAFIO = 10        # pontos internos de um desafio: 10 = 100% do problema, 5 = 50%
-PONTUACAO_VITORIA = 75     # precisa de 75% ou mais (pontuação total escondida) para vencer
+PONTOS_DESAFIO = 10       
+PONTUACAO_VITORIA = 75     
 
-# Quanto cada problema vale no jogo inteiro quando está 100% concluído.
-# (A soma de todos passa de 100, mas o total é limitado a 100.)
 PESO_DIFICULDADE = {"Baixa": 4, "Média": 8, "Alta": 14, "Crítica": 18}
 
-# Custo de cada dificuldade: (horas gastas, % de energia gasta)
 CUSTO_DIFICULDADE = {"Baixa": (2, 40), "Média": (3, 50), "Alta": (5, 70), "Crítica": (6, 110)}
 
-# Moedas ganhas com o problema 100% resolvido (50% resolvido = metade das moedas)
 MOEDAS_DIFICULDADE = {"Baixa": 20, "Média": 40, "Alta": 70, "Crítica": 100}
 
 def hora_atual(minutos):
@@ -103,14 +94,12 @@ def fmt_pct(valor):
         return str(int(round(valor)))
     return f"{valor:.1f}".replace(".", ",")
 
-# ---------- Itens da loja (Shop) ----------
-ENERGIA_SONO_CAMA = 120            # com a cama, dormir recupera 120% em vez de 100%
-ENERGIA_DESLOCAMENTO_BIKE = 10     # com a bicicleta, o caminho gasta 10% em vez de 20%
-ENERGETICO_PCT = 10                # o energético recupera 10% na hora
-ALMOCO_PCT = 30                    # com a compra do mês, ganha 30% ao passar das 12h
-MEIO_DIA_MIN = 240                 # 240 minutos trabalhados = 12:00
+ENERGIA_SONO_CAMA = 120           
+ENERGIA_DESLOCAMENTO_BIKE = 10     
+ENERGETICO_PCT = 10                
+ALMOCO_PCT = 30                   
+MEIO_DIA_MIN = 240              
 
-# compras permanentes que o jogador já fez
 compras = {"cama": False, "bike": False, "mes": False}
 
 def energia_novo_dia(energia):
@@ -125,7 +114,6 @@ def calcular_escolha(minutos, energia, cafes_dia, tempo_h, custo, almoco=0):
     Retorna (minutos, energia, cafes_dia, cafes_novos, fim_do_dia, ganhou_almoco)."""
     antes = minutos
     minutos = min(JORNADA_MIN, minutos + round(tempo_h * 60))
-    # café só conta em múltiplos de 2h trabalhadas (5h conta como 4h), máximo 4 por dia
     cafes_total = min(CAFES_MAX_DIA, minutos // CAFE_A_CADA_MIN)
     cafes_novos = cafes_total - cafes_dia
     energia = min(ENERGIA_MAX, energia + cafes_novos * CAFE_PCT)
@@ -135,11 +123,7 @@ def calcular_escolha(minutos, energia, cafes_dia, tempo_h, custo, almoco=0):
     energia = max(0, energia - custo)
     fim_do_dia = energia <= 0 or minutos >= JORNADA_MIN   # o que vier primeiro
     return minutos, energia, cafes_total, cafes_novos, fim_do_dia, ganhou_almoco
-# ---------- fim das regras ----------
 
-# ---------- Problemas e desafios (edite aqui) ----------
-# Os textos de "descricao" são provisórios.
-# O tempo e a energia de cada desafio vêm da dificuldade (CUSTO_DIFICULDADE, lá em cima).
 BUGS = [
     {"nome": "Segurança bancária",
      "descricao": "Descrição provisória: falhas que expõem dados bancários dos clientes."},
@@ -153,8 +137,6 @@ BUGS = [
      "descricao": "Descrição provisória: mensagens entre os módulos não chegam."},
 ]
 
-# bug = posição do problema na lista acima | correta = posição da alternativa certa (0=A, 1=B, 2=C, 3=D)
-# pontos = quanto o jogador já ganhou neste desafio (0 = nada, 5 = só a pergunta, 10 = pergunta + minigame)
 DESAFIOS = [
     {"num": 1, "bug": 0, "tema": "Autenticação", "dificuldade": "Baixa",
      "minigame": "Proteja a colmeia",
@@ -238,7 +220,6 @@ DESAFIOS = [
      "correta": 1, "pontos": 0},
 ]
 
-# aplica o tempo (tempo_h) e a energia de cada desafio de acordo com a dificuldade
 for _d in DESAFIOS:
     _d["tempo_h"], _d["energia"] = CUSTO_DIFICULDADE[_d["dificuldade"]]
 
@@ -254,7 +235,7 @@ def moedas_total():
     total = sum(MOEDAS_DIFICULDADE[d["dificuldade"]] * d["pontos"] / PONTOS_DESAFIO for d in DESAFIOS)
     return int(round(total))
 
-moedas_gastas = 0          # moedas já gastas na loja
+moedas_gastas = 0          
 
 def moedas_disponiveis():
     """Moedas que o jogador pode usar: as ganhas nos desafios menos as gastas na loja."""
@@ -271,9 +252,7 @@ def motivo_bloqueio(d, minutos, energia):
     if energia < d["energia"]:
         return "Sem energia suficiente."
     return None
-# ---------- fim dos problemas e desafios ----------
 
-# ---------- Imagens (troque pelos seus arquivos) ----------
 def carregar(caminho, tamanho=None):
     try:
         img = pygame.image.load(os.path.join(PASTA, caminho)).convert_alpha()
@@ -281,7 +260,6 @@ def carregar(caminho, tamanho=None):
     except FileNotFoundError:
         return None  # sem imagem: o código usa o desenho feito por código
 
-# ---------- Pixel art feita por código ----------
 def criar_icone(mapa, paleta, escala):
     """Transforma um desenho em texto (uma letra = um pixel) numa imagem ampliada."""
     h, w = len(mapa), len(mapa[0])
@@ -413,7 +391,6 @@ MAPA_CAFE = [
 ]
 PAL_CAFE = {"S": (225, 225, 240), "W": (245, 245, 250), "C": (120, 66, 32), "P": (150, 150, 170)}
 
-# --- personagens dos minigames da colmeia (todos olhando para a direita) ---
 MAPA_ABELHA = [
     "..WWW......",
     ".WWWWW.....",
@@ -455,26 +432,24 @@ MAPA_CORACAO = [
 PAL_CORACAO = {"R": (230, 60, 80)}
 PAL_CORACAO_VAZIO = {"R": (70, 74, 90)}
 
-# ícones do HUD
 icone_moeda = criar_icone(MAPA_MOEDA, PAL_MOEDA, 4)
 icone_relogio = criar_icone(MAPA_RELOGIO, PAL_RELOGIO, 3)
 icone_relogio_p = criar_icone(MAPA_RELOGIO, PAL_RELOGIO, 2)
 icone_raio = criar_icone(MAPA_RAIO, PAL_RAIO, 3)
-# ícones dos aplicativos
+
 icone_bug = criar_icone(MAPA_BUG, PAL_BUG, 3)
 icone_carrinho = criar_icone(MAPA_CARRINHO, PAL_CARRINHO, 3)
 icone_pasta = criar_icone(MAPA_PASTA, PAL_PASTA, 4)
 icone_email = criar_icone(MAPA_EMAIL, PAL_EMAIL, 4)
 icone_globo = criar_icone(MAPA_GLOBO, PAL_GLOBO, 4)
-# ícones pequenos da barra de tarefas
+
 icone_start = criar_icone(MAPA_START, PAL_START, 2)
 icone_pasta_p = criar_icone(MAPA_PASTA, PAL_PASTA, 2)
 icone_email_p = criar_icone(MAPA_EMAIL, PAL_EMAIL, 2)
 icone_globo_p = criar_icone(MAPA_GLOBO, PAL_GLOBO, 2)
-# café
+
 icone_cafe = criar_icone(MAPA_CAFE, PAL_CAFE, 3)
 
-# --- itens da loja ---
 MAPA_CAMA = [
     "BB..............",
     "BB..............",
@@ -516,10 +491,10 @@ def criar_icone_bicicleta(escala):
     for a, b in [((5, 9), (10, 9)), ((10, 9), (13, 4)), ((13, 4), (8, 4)), ((8, 4), (5, 9)),
                  ((8, 4), (10, 9)), ((13, 4), (17, 9)), ((13, 4), (14, 1))]:
         pygame.draw.line(m, quadro, a, b)
-    pygame.draw.line(m, escuro, (8, 4), (7, 2))          # canote
-    pygame.draw.line(m, escuro, (5, 2), (9, 2))          # banco
-    pygame.draw.line(m, escuro, (14, 1), (16, 1))        # guidão
-    pygame.draw.rect(m, (250, 210, 60), (8, 5, 3, 2))    # bateria
+    pygame.draw.line(m, escuro, (8, 4), (7, 2))        
+    pygame.draw.line(m, escuro, (5, 2), (9, 2))         
+    pygame.draw.line(m, escuro, (14, 1), (16, 1))        
+    pygame.draw.rect(m, (250, 210, 60), (8, 5, 3, 2))   
     return pygame.transform.scale(m, (22 * escala, 14 * escala))
 
 def criar_icone_prato(escala):
@@ -527,11 +502,11 @@ def criar_icone_prato(escala):
     m = pygame.Surface((18, 11), pygame.SRCALPHA)
     pygame.draw.ellipse(m, (190, 195, 205), (0, 2, 18, 9))
     pygame.draw.ellipse(m, (245, 245, 250), (2, 3, 14, 7))
-    pygame.draw.ellipse(m, (150, 85, 40), (9, 4, 5, 3))          # carne
-    for p in [(4, 5), (5, 4), (5, 6), (6, 5), (4, 6)]:            # salada
+    pygame.draw.ellipse(m, (150, 85, 40), (9, 4, 5, 3))          
+    for p in [(4, 5), (5, 4), (5, 6), (6, 5), (4, 6)]:           
         m.set_at(p, (80, 180, 80))
-    pygame.draw.rect(m, (240, 140, 40), (10, 7, 3, 1))           # cenoura
-    m.set_at((7, 7), (220, 60, 60))                               # tomate
+    pygame.draw.rect(m, (240, 140, 40), (10, 7, 3, 1))           
+    m.set_at((7, 7), (220, 60, 60))                               
     m.set_at((6, 7), (220, 60, 60))
     return pygame.transform.scale(m, (18 * escala, 11 * escala))
 
@@ -555,20 +530,17 @@ def criar_cenario():
     def r(x, y, w, h, cor):
         pygame.draw.rect(m, cor, (x, y, w, h))
 
-    # posição do monitor (em pixels pequenos), calculada a partir de TELA_PC
     T = pygame.Rect(TELA_PC.x // 4, TELA_PC.y // 4, TELA_PC.w // 4, TELA_PC.h // 4)
     corpo = pygame.Rect(T.left - 6, T.top - 6, T.width + 12, T.height + 17)
     mesa_y = corpo.bottom + 4
     cx = corpo.centerx
 
-    # --- parede ---
     m.fill((138, 160, 184))
     for x in range(0, 320, 16):
         r(x, 0, 1, mesa_y, (130, 152, 177))
-    r(0, mesa_y - 34, 320, 34, (98, 118, 146))        # parte de baixo da parede
-    r(0, mesa_y - 35, 320, 2, (190, 200, 212))        # friso
+    r(0, mesa_y - 34, 320, 34, (98, 118, 146))      
+    r(0, mesa_y - 35, 320, 2, (190, 200, 212))       
 
-    # --- janela ---
     r(8, 40, 54, 62, (232, 232, 238))
     r(11, 43, 48, 56, (124, 192, 236))
     r(14, 48, 10, 3, (255, 255, 255))
@@ -580,9 +552,8 @@ def criar_cenario():
     r(47, 76, 10, 23, (66, 96, 138))
     r(34, 43, 2, 56, (232, 232, 238))
     r(11, 69, 48, 2, (232, 232, 238))
-    r(6, 102, 58, 3, (200, 200, 208))                 # parapeito
+    r(6, 102, 58, 3, (200, 200, 208))               
 
-    # --- quadro com uma joaninha ---
     r(258, 40, 38, 48, (74, 52, 40))
     r(260, 42, 34, 44, (242, 236, 214))
     r(262, 45, 30, 4, (60, 100, 180))
@@ -601,34 +572,31 @@ def criar_cenario():
     r(262, 77, 24, 1, (150, 150, 150))
     r(262, 80, 28, 1, (150, 150, 150))
 
-    # --- mesa ---
     r(0, mesa_y, 320, 20, (166, 112, 66))
     for x in range(0, 320, 40):
         r(x, mesa_y, 1, 20, (146, 96, 55))
     r(0, mesa_y, 320, 1, (196, 140, 86))
     r(0, mesa_y + 20, 320, 3, (112, 72, 40))
     r(0, mesa_y + 23, 320, 180 - (mesa_y + 23), (97, 62, 36))
-    for gx in (16, 214):                              # gavetas
+    for gx in (16, 214):                             
         fy = mesa_y + 25
         r(gx, fy, 90, 8, (112, 74, 44))
         r(gx, fy, 90, 1, (130, 90, 56))
         r(gx + 40, fy + 3, 10, 2, (205, 175, 90))
 
-    # --- monitor ---
     pygame.draw.rect(m, (58, 60, 70), corpo)
     r(corpo.left, corpo.top, corpo.width, 1, (104, 108, 120))
     r(corpo.left, corpo.top, 1, corpo.height, (104, 108, 120))
     r(corpo.left, corpo.bottom - 1, corpo.width, 1, (30, 32, 40))
     r(corpo.right - 1, corpo.top, 1, corpo.height, (30, 32, 40))
     r(T.left - 2, T.top - 2, T.width + 4, T.height + 4, (12, 12, 16))
-    r(corpo.right - 12, corpo.bottom - 7, 3, 2, (80, 220, 100))   # luzinha
-    r(cx - 5, corpo.bottom - 7, 10, 3, (92, 96, 108))             # logo
-    r(cx - 10, corpo.bottom, 20, mesa_y + 2 - corpo.bottom, (46, 48, 56))  # pescoço
-    r(cx - 25, mesa_y + 2, 50, 4, (46, 48, 56))                   # base
+    r(corpo.right - 12, corpo.bottom - 7, 3, 2, (80, 220, 100))   
+    r(cx - 5, corpo.bottom - 7, 10, 3, (92, 96, 108))         
+    r(cx - 10, corpo.bottom, 20, mesa_y + 2 - corpo.bottom, (46, 48, 56))  
+    r(cx - 25, mesa_y + 2, 50, 4, (46, 48, 56))                   
     r(cx - 25, mesa_y + 2, 50, 1, (90, 94, 106))
-    r(cx - 27, mesa_y + 6, 54, 2, (120, 80, 48))                  # sombra
+    r(cx - 27, mesa_y + 6, 54, 2, (120, 80, 48))                  
 
-    # --- teclado ---
     kx, ky = cx - 42, mesa_y + 8
     r(kx, ky, 84, 9, (205, 205, 212))
     r(kx, ky + 9, 84, 1, (120, 120, 130))
@@ -636,12 +604,10 @@ def criar_cenario():
         for col in range(20):
             r(kx + 2 + col * 4, ky + 1 + fila * 4, 3, 3, (150, 150, 160))
 
-    # --- mouse e mousepad ---
     r(cx + 55, mesa_y + 6, 22, 12, (52, 56, 72))
     r(cx + 62, mesa_y + 8, 7, 9, (215, 215, 222))
     r(cx + 62, mesa_y + 11, 7, 1, (150, 150, 160))
 
-    # --- caneca de café ---
     mx, my = cx - 62, mesa_y + 7
     r(mx, my, 7, 8, (235, 235, 240))
     r(mx, my, 7, 1, (90, 50, 30))
@@ -650,7 +616,6 @@ def criar_cenario():
     r(mx + 2, my - 4, 1, 2, (245, 245, 250))
     r(mx + 4, my - 6, 1, 2, (245, 245, 250))
 
-    # --- planta ---
     px = 262
     r(px + 5, mesa_y - 4, 1, 12, (50, 120, 60))
     r(px, mesa_y - 6, 5, 3, (70, 160, 80))
@@ -660,7 +625,6 @@ def criar_cenario():
     r(px - 1, mesa_y + 8, 12, 2, (210, 115, 75))
     r(px, mesa_y + 10, 10, 7, (190, 95, 60))
 
-    # --- luminária ---
     r(34, mesa_y + 13, 12, 3, (60, 60, 68))
     r(39, mesa_y + 1, 2, 12, (60, 60, 68))
     r(33, mesa_y - 3, 14, 5, (235, 200, 70))
@@ -673,14 +637,12 @@ def criar_papel_de_parede():
     w, h = TELA_PC.w // 4, TELA_PC.h // 4
     m = pygame.Surface((w, h))
 
-    # céu em faixas
     faixas = [(36, 28, 84), (52, 36, 100), (72, 44, 114), (96, 52, 124),
               (128, 62, 130), (168, 76, 128), (210, 98, 118), (240, 136, 110)]
     alt = h // len(faixas) + 1
     for i, cor in enumerate(faixas):
         pygame.draw.rect(m, cor, (0, i * alt, w, alt))
 
-    # estrelas e nuvens
     for (x, y) in [(10, 6), (28, 14), (44, 5), (62, 12), (90, 7), (112, 15),
                    (130, 6), (140, 22), (20, 26), (100, 28), (76, 20)]:
         m.set_at((x, y), (255, 255, 255))
@@ -689,11 +651,9 @@ def criar_papel_de_parede():
     pygame.draw.rect(m, (200, 110, 150), (108, 46, 20, 2))
     pygame.draw.rect(m, (200, 110, 150), (114, 44, 9, 2))
 
-    # sol
     pygame.draw.circle(m, (240, 150, 110), (75, 70), 15)
     pygame.draw.circle(m, (255, 214, 130), (75, 70), 12)
 
-    # montanhas
     pygame.draw.polygon(m, (84, 44, 120), [(0, h), (0, 74), (18, 64), (36, 72), (58, 62),
                                            (80, 74), (104, 60), (128, 70), (w, 62), (w, h)])
     pygame.draw.polygon(m, (44, 26, 78), [(0, h), (0, 84), (24, 76), (50, 84), (78, 78),
@@ -709,14 +669,12 @@ if fundo_tela is None:
 img_cursor = carregar("cursor.png")
 img_icone = carregar("icone_bugs.png", (TAM_APP, TAM_APP))  # opcional: seu inseto
 
-# ---------- Cursor virtual ----------
 def posicao_virtual():
     x, y = pygame.mouse.get_pos()
     x = max(TELA_PC.left, min(x, TELA_PC.right - 1))
     y = max(TELA_PC.top, min(y, TELA_PC.bottom - 1))
     return x, y
 
-# ---------- Funções de desenho auxiliares ----------
 def desenhar_texto(surf, fnt, s, cor, pos, ancora="topleft", sombra=None):
     """Escreve texto sem suavização (visual pixel art). 'ancora' diz qual ponto do texto fica em 'pos'."""
     img = fnt.render(s, False, cor)
@@ -771,27 +729,25 @@ def desenhar_botao(surf, rect, texto, cursor, fnt=None,
     desenhar_texto(surf, fnt, texto, BRANCO, rect.center, "center")
 
 def desenhar_painel(surf, rect):
-    pygame.draw.rect(surf, (20, 22, 30), rect.move(4, 4))       # sombra
+    pygame.draw.rect(surf, (20, 22, 30), rect.move(4, 4))       
     pygame.draw.rect(surf, (30, 34, 46), rect)
     pygame.draw.rect(surf, (120, 130, 150), rect, width=3)
 
-# ---------- Posições dos elementos ----------
 AREA = pygame.Rect(TELA_PC.x, TELA_PC.y, TELA_PC.w, TELA_PC.h - BARRA_H)  # acima da barra de tarefas
 BARRA = pygame.Rect(TELA_PC.x, TELA_PC.bottom - BARRA_H, TELA_PC.w, BARRA_H)
 
-# aplicativos na tela do computador
-ICONE = pygame.Rect(0, 0, TAM_APP, TAM_APP)                # Bugs (no meio)
+ICONE = pygame.Rect(0, 0, TAM_APP, TAM_APP)                
 ICONE.center = (AREA.centerx, AREA.centery - 14)
-COL_X = [TELA_PC.left + 24, TELA_PC.left + 24 + 80]        # colunas 1 e 2 (esquerda)
-LIN_Y = [TELA_PC.top + 16, TELA_PC.top + 16 + 84]          # fileiras 1 e 2
+COL_X = [TELA_PC.left + 24, TELA_PC.left + 24 + 80]       
+LIN_Y = [TELA_PC.top + 16, TELA_PC.top + 16 + 84]          
 ICONE_SHOP = pygame.Rect(TELA_PC.right - 24 - TAM_APP, LIN_Y[0], TAM_APP, TAM_APP)
-APPS_DECOR = [  # (nome, posição, cor do quadrado, ícone) - só decoração por enquanto
+APPS_DECOR = [  
     ("Docs", pygame.Rect(COL_X[0], LIN_Y[0], TAM_APP, TAM_APP), (70, 90, 150), icone_pasta),
     ("Email", pygame.Rect(COL_X[0], LIN_Y[1], TAM_APP, TAM_APP), (200, 90, 90), icone_email),
     ("Web", pygame.Rect(COL_X[1], LIN_Y[0], TAM_APP, TAM_APP), (235, 235, 240), icone_globo),
 ]
 COR_BUGS = (200, 200, 205)
-COR_SHOP = (240, 120, 180)   # rosa
+COR_SHOP = (240, 120, 180)  
 
 DIA_PAINEL = pygame.Rect(TELA_PC.right - 12 - 108, BARRA.top - 8 - 28, 108, 28)
 CAFE_PAINEL = pygame.Rect(0, 0, 76, 64)
@@ -808,7 +764,6 @@ BOTAO_SELECIONAR = pygame.Rect(0, 0, 160, 40)
 BOTAO_SELECIONAR.centerx = DETALHE.centerx
 BOTAO_SELECIONAR.bottom = DETALHE.bottom - 16
 
-# janela da pergunta e do minigame (ocupa quase toda a tela do computador)
 JANELA_P = pygame.Rect(AREA.x + 8, AREA.y + 8, AREA.w - 16, AREA.h - 16)
 FECHAR_P = pygame.Rect(JANELA_P.right - 34, JANELA_P.top + 10, 24, 24)
 VOLTAR_P = pygame.Rect(JANELA_P.left + 16, JANELA_P.bottom - 38, 90, 28)
@@ -819,8 +774,8 @@ BOTAO_SAIR = pygame.Rect(0, 0, 280, 40)
 BOTAO_SAIR.center = (JANELA_P.centerx, JANELA_P.centery + 62)
 
 PAINEL_TEMPO = pygame.Rect(16, 16, 250, 80)
-BOTAO_PAUSE = pygame.Rect(LARGURA - 16 - 48, 16, 48, 48)                 # pause, no canto
-PAINEL_MOEDAS = pygame.Rect(BOTAO_PAUSE.left - 10 - 150, 16, 150, 48)     # moedas, ao lado do pause
+BOTAO_PAUSE = pygame.Rect(LARGURA - 16 - 48, 16, 48, 48)                 
+PAINEL_MOEDAS = pygame.Rect(BOTAO_PAUSE.left - 10 - 150, 16, 150, 48)     
 
 COR_DIFICULDADE = {"Baixa": (110, 200, 120), "Média": (240, 210, 90),
                    "Alta": (240, 150, 70), "Crítica": (235, 80, 80)}
@@ -828,7 +783,6 @@ COR_DIFICULDADE = {"Baixa": (110, 200, 120), "Média": (240, 210, 90),
 def rect_linha(i):
     return pygame.Rect(LISTA.left + 12, LISTA.top + 48 + i * 28, LISTA.width - 24, 26)
 
-# ---------- Desenho dentro da tela do computador ----------
 def desenhar_app(surf, rect, nome, cor, icone, cursor, imagem=None):
     pygame.draw.rect(surf, SOMBRA, rect.move(3, 3))
     if imagem:
@@ -869,8 +823,6 @@ def desenhar_toast(surf, texto, verde=False):
     pygame.draw.rect(surf, borda, r, width=2)
     surf.blit(img, img.get_rect(center=r.center))
 
-# ---------- Loja (Shop) ----------
-# id: "cama", "bike" e "mes" são permanentes (só 1 vez); "energetico" é consumível (várias vezes)
 LOJA = [
     {"id": "cama", "nome": "Cama", "preco": 120, "permanente": True, "icone": icone_cama,
      "descricao": "Uma cama confortável para recuperar suas energias e começar o próximo dia com disposição.",
@@ -956,14 +908,12 @@ def desenhar_detalhe_shop(surf, cursor, item, moedas, energia):
     desenhar_painel(surf, SHOP_DET)
     desenhar_botao_fechar(surf, FECHAR_DET_SHOP, cursor)
 
-    # foto do produto (canto superior esquerdo) e preço embaixo dela
     foto = pygame.Rect(SHOP_DET.left + 16, SHOP_DET.top + 16, 110, 110)
     pygame.draw.rect(surf, (55, 60, 78), foto)
     pygame.draw.rect(surf, (120, 130, 150), foto, width=2)
     surf.blit(item["icone"], item["icone"].get_rect(center=foto.center))
     desenhar_preco(surf, item["preco"], (foto.centerx, foto.bottom + 16), "center")
 
-    # nome, tipo, descrição e efeito (ao lado da foto)
     x = foto.right + 16
     larg = SHOP_DET.right - 16 - x
     fnt_t = fonte_que_cabe(item["nome"], FECHAR_DET_SHOP.left - 12 - x, fonte_titulo, fonte, fonte_peq)
@@ -987,7 +937,6 @@ def desenhar_detalhe_shop(surf, cursor, item, moedas, energia):
         desenhar_texto(surf, fnt, linha, (255, 225, 90), (x, y))
         y += passo
 
-    # botão comprar
     motivo = motivo_nao_compra(item, moedas, energia)
     if motivo:
         desenhar_texto(surf, fonte_peq, motivo, VERDE if ja_comprado(item) else VERMELHO,
@@ -997,7 +946,6 @@ def desenhar_detalhe_shop(surf, cursor, item, moedas, energia):
     else:
         desenhar_botao(surf, BOTAO_COMPRAR, "Comprar", cursor, cor=(50, 140, 80), cor_hover=(70, 175, 100))
 
-# ---------- Desenho das janelas ----------
 def desenhar_lista(surf, cursor, minutos, energia):
     pygame.draw.rect(surf, COR_PAINEL, LISTA)
     pygame.draw.rect(surf, COR_BORDA, LISTA, width=2)
@@ -1079,16 +1027,14 @@ def desenhar_detalhe(surf, cursor, idx, minutos, energia):
         desenhar_botao(surf, BOTAO_SELECIONAR, "Indisponível", cursor,
                        cor=(70, 74, 88), cor_hover=(70, 74, 88))
     else:
-        # se já tem 50%, o jogador pode refazer para chegar a 100% (gasta tempo e energia de novo)
         desenhar_botao(surf, BOTAO_SELECIONAR, "Refazer" if d["pontos"] > 0 else "Selecionar", cursor)
 
-# ---------- Tela de perguntas ----------
 def montar_pergunta(d):
     """Quebra o enunciado e as alternativas em linhas e calcula onde cada coisa fica.
     Usa a maior fonte (16, 14 ou 12) em que tudo cabe dentro da janela."""
     larg = JANELA_P.width - 32
     topo = JANELA_P.top + 46
-    base = JANELA_P.bottom - 46          # espaço reservado para a mensagem e os botões
+    base = JANELA_P.bottom - 46          
     for fnt in (fonte_peq, fonte_mini, fonte_micro):
         passo = fnt.get_linesize() + 2
         linhas_enunciado = quebrar_texto(d["enunciado"], fnt, larg)
@@ -1110,7 +1056,6 @@ def desenhar_pergunta(surf, cursor, d, lay, erradas, acertou, escolhida):
     pygame.draw.rect(surf, COR_BORDA, JANELA_P, width=2)
     desenhar_botao_fechar(surf, FECHAR_P, cursor)
 
-    # cabeçalho: desafio e tema à esquerda, dificuldade à direita
     dif_rect = desenhar_texto(surf, fonte_peq, f"Dificuldade: {d['dificuldade']}",
                               COR_DIFICULDADE[d["dificuldade"]], (FECHAR_P.left - 12, JANELA_P.top + 14), "topright")
     titulo = f"Desafio {d['num']}: {d['tema']}"
@@ -1119,14 +1064,12 @@ def desenhar_pergunta(surf, cursor, d, lay, erradas, acertou, escolhida):
     pygame.draw.line(surf, COR_BORDA, (JANELA_P.left + 12, JANELA_P.top + 38),
                      (JANELA_P.right - 12, JANELA_P.top + 38), 1)
 
-    # enunciado
     fnt, passo = lay["fonte"], lay["passo"]
     y = lay["topo"]
     for linha in lay["enunciado"]:
         desenhar_texto(surf, fnt, linha, BRANCO, (JANELA_P.left + 16, y))
         y += passo
 
-    # alternativas (o gabarito só aparece depois de acertar)
     for i, (ret, linhas) in enumerate(zip(lay["retangulos"], lay["textos"])):
         if acertou and i == escolhida:
             cor = (40, 110, 60)
@@ -1146,7 +1089,6 @@ def desenhar_pergunta(surf, cursor, d, lay, erradas, acertou, escolhida):
             desenhar_texto(surf, fnt, linha, BRANCO, (ret.left + 38, y))
             y += passo
 
-    # rodapé: voltar, mensagem e botão do minigame
     desenhar_botao(surf, VOLTAR_P, "Voltar", cursor, fnt=fonte_peq,
                    cor=(70, 74, 88), cor_hover=(95, 100, 118))
     if acertou:
@@ -1160,7 +1102,6 @@ def desenhar_pergunta(surf, cursor, d, lay, erradas, acertou, escolhida):
     fnt_msg = fonte_que_cabe(msg, largura_msg, fonte_peq, fonte_mini, fonte_micro)
     desenhar_texto(surf, fnt_msg, msg, cor_msg, (VOLTAR_P.right + 14, VOLTAR_P.centery), "midleft")
 
-# ---------- Minigame provisório (usado pelos desafios que ainda não têm minigame de verdade) ----------
 def desenhar_minigame(surf, cursor, d):
     pygame.draw.rect(surf, COR_PAINEL, JANELA_P)
     pygame.draw.rect(surf, COR_BORDA, JANELA_P, width=2)
@@ -1177,30 +1118,25 @@ def desenhar_minigame(surf, cursor, d):
     desenhar_texto(surf, fonte_mini, "Concluir = 100% do problema  |  Sair = 50% do problema", (170, 175, 190),
                    (JANELA_P.centerx, BOTAO_SAIR.bottom + 24), "center")
 
-# ======================================================================
-# MINIGAME 1: PROTEJA A COLMEIA (Autenticação)
-# Visitantes andam até a entrada da colmeia. O jogador compara a identificação
-# de cada um com a lista de autorizados e clica em PERMITIR ou BLOQUEAR.
-# ======================================================================
-MG_TEMPO = 60.0            # segundos
-MG_VIDAS = 3               # cada erro tira 1 vida
-MG_PTS_ACERTO = 10         # pontos que aparecem no minigame (só enfeite)
+MG_TEMPO = 60.0            
+MG_VIDAS = 3               
+MG_PTS_ACERTO = 10        
 MG_PTS_ERRO = 5
-MG_AUTORIZADOS = 5         # quantos IDs na lista (e quantas abelhas autorizadas vêm)
-MG_VEL_CHEGADA = 190       # pixels por segundo
+MG_AUTORIZADOS = 5         
+MG_VEL_CHEGADA = 190       
 MG_VEL_ENTRADA = 150
 MG_VEL_EXPULSAO = 280
 
-# áreas (tudo dentro de JANELA_P)
+
 CENA = pygame.Rect(JANELA_P.left, JANELA_P.top + 34, JANELA_P.width, 220)
-CENA_CHAO = CENA.top + 180           # topo da grama
-CENA_LINHA = CENA.top + 162          # altura por onde os visitantes andam
+CENA_CHAO = CENA.top + 180          
+CENA_LINHA = CENA.top + 162          
 PAINEL_MG = pygame.Rect(JANELA_P.left, CENA.bottom, JANELA_P.width, JANELA_P.bottom - CENA.bottom)
 
-HIVE_X = CENA.left + 495             # centro da colmeia
-PORTA_X = HIVE_X - 22                # centro da entrada
-PORTAO_X = CENA.left + 395           # cancela
-PARADA_X = CENA.left + 335           # onde o visitante espera a decisão
+HIVE_X = CENA.left + 495            
+PORTA_X = HIVE_X - 22                
+PORTAO_X = CENA.left + 395           
+PARADA_X = CENA.left + 335           
 
 BOTAO_PERMITIR = pygame.Rect(0, 0, 170, 40)
 BOTAO_PERMITIR.midtop = (JANELA_P.centerx - 100, PAINEL_MG.top + 28)
@@ -1248,24 +1184,24 @@ def criar_minigame_colmeia():
         if s not in autorizados:
             autorizados.append(s)
 
-    fila = [novo_visitante(s, "abelha", True) for s in autorizados]   # abelhas autorizadas
+    fila = [novo_visitante(s, "abelha", True) for s in autorizados]   
     usados = set(autorizados)
-    for base in random.sample(autorizados, 2):                        # abelhas com ID quase igual
+    for base in random.sample(autorizados, 2):                        
         s = id_parecido(base, usados)
         usados.add(s)
         fila.append(novo_visitante(s, "abelha", False))
-    s = id_aleatorio("ABE", usados)                                   # abelha com ID desconhecido
+    s = id_aleatorio("ABE", usados)                                   
     usados.add(s)
     fila.append(novo_visitante(s, "abelha", False))
-    s = id_aleatorio("VES", usados)                                   # vespa
+    s = id_aleatorio("VES", usados)                                   
     usados.add(s)
     fila.append(novo_visitante(s, "vespa", False))
-    s = id_aleatorio("BES", usados)                                   # besouro
+    s = id_aleatorio("BES", usados)                                   
     usados.add(s)
     fila.append(novo_visitante(s, "besouro", False))
     random.shuffle(fila)
 
-    return {"fase": "intro",          # "intro" | "jogando" | "encerrando" | "fim"
+    return {"fase": "intro",          
             "tempo": MG_TEMPO, "vidas": MG_VIDAS, "pontos": 0, "decididos": 0,
             "autorizados": autorizados, "fila": fila, "proximo": 0, "ativos": [],
             "espera": 0.3, "relogio": 0.0,
@@ -1281,7 +1217,7 @@ def visitante_pendente(mg):
 
 def decidir_colmeia(mg, permitir):
     v = visitante_pendente(mg)
-    if v is None or v["x"] < CENA.left + 10:      # ainda não apareceu na tela
+    if v is None or v["x"] < CENA.left + 10:      
         return
     correto = (permitir == v["autorizado"])
     v["decisao"] = permitir
@@ -1311,7 +1247,6 @@ def atualizar_minigame_colmeia(mg, dt):
     mg["relogio"] += dt
     mg["flash"] = max(0.0, mg["flash"] - dt)
 
-    # movimento dos visitantes
     for v in mg["ativos"]:
         if v["estado"] == "chegando":
             v["x"] += MG_VEL_CHEGADA * dt
@@ -1335,7 +1270,6 @@ def atualizar_minigame_colmeia(mg, dt):
             mg["fase"] = "fim"
         return
 
-    # relógio
     mg["tempo"] -= dt
     if mg["tempo"] <= 0:
         mg["tempo"] = 0.0
@@ -1343,7 +1277,6 @@ def atualizar_minigame_colmeia(mg, dt):
         mg["resultado"], mg["motivo"] = "perdeu", "O tempo acabou!"
         return
 
-    # chegada do próximo visitante
     if visitante_pendente(mg) is None and mg["proximo"] < len(mg["fila"]):
         mg["espera"] -= dt
         if mg["espera"] <= 0:
@@ -1364,7 +1297,7 @@ def clicar_minigame_colmeia(mg, cursor):
         if BOTAO_CONTINUAR.collidepoint(cursor) or FECHAR_P.collidepoint(cursor):
             return PONTOS_DESAFIO if mg["resultado"] == "venceu" else PONTOS_DESAFIO // 2
         return None
-    if FECHAR_P.collidepoint(cursor):                 # desistir
+    if FECHAR_P.collidepoint(cursor):                
         return PONTOS_DESAFIO // 2
     if fase == "intro":
         if BOTAO_COMECAR.collidepoint(cursor):
@@ -1376,12 +1309,11 @@ def clicar_minigame_colmeia(mg, cursor):
             decidir_colmeia(mg, False)
     return None
 
-# ---------- desenho do minigame da colmeia ----------
 def desenhar_colmeia(surf):
     base = CENA_CHAO + 8
     larguras = [132, 124, 112, 96, 76, 50]
     cores = [(240, 185, 50), (215, 150, 35)]
-    for i in range(len(larguras) - 1, -1, -1):          # de cima para baixo
+    for i in range(len(larguras) - 1, -1, -1):          
         w = larguras[i]
         r = pygame.Rect(HIVE_X - w // 2, base - i * 26 - 34, w, 34)
         pygame.draw.ellipse(surf, cores[i % 2], r)
@@ -1420,7 +1352,6 @@ def desenhar_cena_colmeia(surf, mg):
     clip_ant = surf.get_clip()
     surf.set_clip(CENA.clip(clip_ant))
 
-    # céu
     cores_ceu = [(104, 180, 238), (124, 193, 242), (146, 206, 246), (170, 218, 248), (192, 229, 250)]
     alt = (CENA_CHAO - CENA.top) // len(cores_ceu) + 1
     for i, cor in enumerate(cores_ceu):
@@ -1429,7 +1360,6 @@ def desenhar_cena_colmeia(surf, mg):
         pygame.draw.rect(surf, (245, 250, 255), (CENA.left + nx, CENA.top + ny, nw, 10))
         pygame.draw.rect(surf, (245, 250, 255), (CENA.left + nx + 8, CENA.top + ny - 6, nw - 20, 8))
 
-    # grama
     pygame.draw.rect(surf, (88, 160, 72), (CENA.left, CENA_CHAO, CENA.width, CENA.bottom - CENA_CHAO))
     pygame.draw.rect(surf, (120, 190, 90), (CENA.left, CENA_CHAO, CENA.width, 3))
     for gx in range(CENA.left, CENA.right, 28):
@@ -1439,7 +1369,6 @@ def desenhar_cena_colmeia(surf, mg):
     desenhar_colmeia(surf)
     desenhar_portao(surf, any(v["estado"] == "entrando" for v in mg["ativos"]))
 
-    # visitantes
     for v in mg["ativos"]:
         sprites = SPRITES_ESQ if v["estado"] == "expulso" else SPRITES_DIR
         spr = sprites[v["tipo"]]
@@ -1449,7 +1378,6 @@ def desenhar_cena_colmeia(surf, mg):
         surf.blit(spr, spr.get_rect(center=(x, int(y + balanco))))
         desenhar_etiqueta(surf, v, x, y)
 
-    # lista de autorizados
     ids = mg["autorizados"]
     larg = max(fonte_mini.size("Autorizados")[0], max(fonte_mini.size(s)[0] for s in ids)) + 24
     painel = pygame.Rect(CENA.left + 8, CENA.top + 6, larg, 8 + 16 + len(ids) * 16 + 6)
@@ -1461,7 +1389,6 @@ def desenhar_cena_colmeia(surf, mg):
         pygame.draw.rect(surf, VERDE, (painel.left + 10, yy + 5, 4, 4))
         desenhar_texto(surf, fonte_mini, s, BRANCO, (painel.left + 20, yy))
 
-    # piscada vermelha quando erra
     if mg["flash"] > 0:
         FLASH_MG.set_alpha(int(120 * mg["flash"] / 0.3))
         surf.blit(FLASH_MG, CENA.topleft)
@@ -1473,7 +1400,6 @@ def desenhar_minigame_colmeia(surf, cursor, mg):
     pygame.draw.rect(surf, COR_BORDA, JANELA_P, width=2)
     desenhar_botao_fechar(surf, FECHAR_P, cursor)
 
-    # cabeçalho: contador (canto superior esquerdo), visitantes, pontos e vidas
     cy_h = FECHAR_P.centery
     surf.blit(icone_relogio_p, icone_relogio_p.get_rect(midleft=(JANELA_P.left + 12, cy_h)))
     seg = max(0, math.ceil(mg["tempo"]))
@@ -1488,10 +1414,8 @@ def desenhar_minigame_colmeia(surf, cursor, mg):
         ic = icone_coracao if i < mg["vidas"] else icone_coracao_vazio
         surf.blit(ic, ic.get_rect(midleft=(hx + i * passo_c, cy_h)))
 
-    # cena
     desenhar_cena_colmeia(surf, mg)
 
-    # painel de baixo: mensagem e botões
     pygame.draw.rect(surf, (36, 40, 54), PAINEL_MG)
     pygame.draw.line(surf, COR_BORDA, PAINEL_MG.topleft, PAINEL_MG.topright, 2)
     if mg["fase"] in ("jogando", "encerrando"):
@@ -1510,7 +1434,6 @@ def desenhar_minigame_colmeia(surf, cursor, mg):
             for b, t in ((BOTAO_PERMITIR, "Permitir"), (BOTAO_BLOQUEAR, "Bloquear")):
                 desenhar_botao(surf, b, t, (-1, -1), fnt=fonte, cor=(70, 74, 88))
 
-    # tela de instruções
     if mg["fase"] == "intro":
         surf.blit(ESCURECER_MG, (JANELA_P.left, CENA.top))
         card = pygame.Rect(JANELA_P.left + 40, JANELA_P.top + 46, JANELA_P.width - 80, 216)
@@ -1531,7 +1454,6 @@ def desenhar_minigame_colmeia(surf, cursor, mg):
             y += 4
         desenhar_botao(surf, BOTAO_COMECAR, "Começar", cursor)
 
-    # tela de resultado
     elif mg["fase"] == "fim":
         surf.blit(ESCURECER_MG, (JANELA_P.left, CENA.top))
         card = pygame.Rect(0, 0, 380, 200)
@@ -1548,26 +1470,16 @@ def desenhar_minigame_colmeia(surf, cursor, mg):
                        "Problema 100% concluído!" if venceu else "Problema 50% (só a pergunta)",
                        VERDE if venceu else (200, 200, 210), (card.centerx, card.top + 114), "center")
         desenhar_botao(surf, BOTAO_CONTINUAR, "Continuar", cursor)
-# ======================================================================
-# fim do minigame da colmeia
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 2: ENTREGA DE PÓLEN (Validação de dados)
-# Pedidos de entrega aparecem em cartões (destino + quantidade de pólen).
-# Alguns têm dados errados. O jogador confere cada cartão com as regras e
-# clica em APROVAR (a abelha faz a entrega) ou REJEITAR.
-# Aprovar um pedido inválido (ou rejeitar um válido) = falha de validação.
-# ======================================================================
-MP_TEMPO = 60.0            # segundos
-MP_VIDAS = 3               # cada falha de validação tira 1 vida
-MP_PEDIDOS = 10            # quantos pedidos vêm na partida
-MP_INVALIDOS = 4           # quantos deles têm dados incorretos
-MP_SLOTS = 4               # quantos cartões ficam na tela ao mesmo tempo
-MP_PTS_ACERTO = 10         # pontos que aparecem no minigame (só enfeite)
+MP_TEMPO = 60.0            
+MP_VIDAS = 3               
+MP_PEDIDOS = 10           
+MP_INVALIDOS = 4           
+MP_SLOTS = 4               
+MP_PTS_ACERTO = 10      
 MP_PTS_ERRO = 5
-MP_QTD_MIN, MP_QTD_MAX = 1, 9      # quantidade de pólen aceita
-MP_VEL_ABELHA = 320        # pixels por segundo
+MP_QTD_MIN, MP_QTD_MAX = 1, 9     
+MP_VEL_ABELHA = 320        
 
 MP_FLORES = ["Rosa", "Girassol", "Margarida", "Lavanda", "Tulipa"]
 MP_FLORES_COR = {          # (pétalas, miolo)
@@ -1580,18 +1492,17 @@ MP_FLORES_COR = {          # (pétalas, miolo)
 MP_FLORES_FALSAS = ["Orquídea", "Cacto", "Jasmim", "Girasol", "Margarita", "Violeta"]
 MP_TIPOS_ERRO = ["destino_vazio", "qtd_vazia", "qtd_alta", "qtd_baixa", "flor_desconhecida"]
 
-# áreas (tudo dentro de JANELA_P)
 MP_CARD_W, MP_CARD_H = 132, 122
 MP_CARD_Y = JANELA_P.top + 78
 MP_REGRAS = pygame.Rect(JANELA_P.left + 16, JANELA_P.top + 38, JANELA_P.width - 32, 36)
 MP_ZONA_CARDS = pygame.Rect(JANELA_P.left + 2, MP_CARD_Y - 2, JANELA_P.width - 4, MP_CARD_H + 4)
 _mp_cena_y = MP_CARD_Y + MP_CARD_H + 6
 MP_CENA = pygame.Rect(JANELA_P.left + 2, _mp_cena_y, JANELA_P.width - 4, JANELA_P.bottom - 2 - _mp_cena_y)
-MP_CHAO = MP_CENA.top + 98                              # topo da grama
-MP_FLOR_Y = MP_CHAO - 38                                # centro da flor
+MP_CHAO = MP_CENA.top + 98                              
+MP_FLOR_Y = MP_CHAO - 38                                
 MP_FLOR_X = [MP_CENA.left + 160 + i * 100 for i in range(len(MP_FLORES))]
-MP_ALVO_Y = MP_FLOR_Y - 22                              # onde a abelha paira para entregar
-MP_CASA = (MP_CENA.left + 96, MP_CENA.top + 60)         # onde a abelha espera
+MP_ALVO_Y = MP_FLOR_Y - 22                             
+MP_CASA = (MP_CENA.left + 96, MP_CENA.top + 60)         
 MP_COLMEIA_X = MP_CENA.left + 44
 
 FLASH_MP = pygame.Surface(MP_CENA.size)
@@ -1661,7 +1572,7 @@ def mp_botoes(rect):
 
 def mp_decidir(mg, slot, aprovar):
     c = mg["cartoes"][slot]
-    if c is None or c["t"] < 0.15:             # ainda está aparecendo
+    if c is None or c["t"] < 0.15:             
         return
     correto = (aprovar == c["valido"])
     c["decisao"], c["certo"], c["t_saida"], c["slot"] = aprovar, correto, 0.0, slot
@@ -1669,7 +1580,7 @@ def mp_decidir(mg, slot, aprovar):
     mg["saindo"].append(c)
     mg["decididos"] += 1
 
-    if aprovar and c["valido"]:                # a abelha leva o pólen até a flor
+    if aprovar and c["valido"]:                
         mg["entregas"].append((MP_FLORES.index(c["destino"]), c["qtd"]))
 
     if correto:
@@ -1751,7 +1662,6 @@ def atualizar_minigame_polen(mg, dt):
             mg["fase"] = "fim"
         return
 
-    # relógio
     mg["tempo"] -= dt
     if mg["tempo"] <= 0:
         mg["tempo"] = 0.0
@@ -1759,7 +1669,6 @@ def atualizar_minigame_polen(mg, dt):
         mg["resultado"], mg["motivo"] = "perdeu", "O tempo acabou!"
         return
 
-    # chegada do próximo pedido (se houver cartão livre)
     if mg["proximo"] < len(mg["fila"]) and None in mg["cartoes"]:
         mg["espera"] -= dt
         if mg["espera"] <= 0:
@@ -1798,7 +1707,6 @@ def clicar_minigame_polen(mg, cursor):
                 break
     return None
 
-# ---------- desenho do minigame da entrega de pólen ----------
 def mp_desenhar_botoes(surf, ok, no, cursor):
     for r, base, hover in ((ok, (50, 140, 80), (70, 175, 100)), (no, (170, 60, 60), (210, 80, 80))):
         pygame.draw.rect(surf, hover if r.collidepoint(cursor) else base, r)
@@ -1856,7 +1764,6 @@ def mp_desenhar_cena(surf, mg):
     clip_ant = surf.get_clip()
     surf.set_clip(MP_CENA.clip(clip_ant))
 
-    # céu
     cores_ceu = [(104, 180, 238), (130, 196, 243), (158, 212, 247), (188, 228, 250)]
     alt = (MP_CHAO - MP_CENA.top) // len(cores_ceu) + 1
     for i, cor in enumerate(cores_ceu):
@@ -1864,22 +1771,18 @@ def mp_desenhar_cena(surf, mg):
     pygame.draw.rect(surf, (245, 250, 255), (MP_CENA.left + 300, MP_CENA.top + 10, 50, 8))
     pygame.draw.rect(surf, (245, 250, 255), (MP_CENA.left + 308, MP_CENA.top + 5, 30, 7))
 
-    # grama
     pygame.draw.rect(surf, (88, 160, 72), (MP_CENA.left, MP_CHAO, MP_CENA.width, MP_CENA.bottom - MP_CHAO))
     pygame.draw.rect(surf, (120, 190, 90), (MP_CENA.left, MP_CHAO, MP_CENA.width, 3))
 
-    # colmeia (de onde a abelha sai)
     base = MP_CHAO + 6
     for i, w in enumerate([46, 40, 30]):
         r = pygame.Rect(MP_COLMEIA_X - w // 2, base - 22 * (i + 1) + 4, w, 24)
         pygame.draw.ellipse(surf, (240, 185, 50) if i % 2 == 0 else (215, 150, 35), r)
         pygame.draw.ellipse(surf, (150, 95, 10), r, width=2)
 
-    # flores
     for x, nome in zip(MP_FLOR_X, MP_FLORES):
         mp_desenhar_flor(surf, x, nome)
 
-    # abelha
     b = mg["abelha"]
     spr = SPRITES_ESQ["abelha"] if b["estado"] == "voltando" else SPRITES_DIR["abelha"]
     balanco = math.sin(mg["relogio"] * 10) * 3
@@ -1890,12 +1793,10 @@ def mp_desenhar_cena(surf, mg):
         pygame.draw.circle(surf, (170, 120, 20), (bx, by + 16), 8, width=1)
         desenhar_texto(surf, fonte_micro, str(b["qtd"]), (40, 25, 10), (bx, by + 16), "center")
 
-    # "+N" quando entrega
     for p in mg["pops"]:
         yy = p["y"] - int((1 - p["t"]) * 20)
         desenhar_texto(surf, fonte_peq, p["texto"], (255, 225, 90), (p["x"], yy), "center", sombra=SOMBRA)
 
-    # mensagem
     if mg["fase"] in ("jogando", "encerrando") and mg["relogio"] < mg["msg_ate"]:
         fnt_m = fonte_que_cabe(mg["msg"], MP_CENA.width - 40, fonte_peq, fonte_mini, fonte_micro)
         img = fnt_m.render(mg["msg"], False, BRANCO)
@@ -1905,7 +1806,6 @@ def mp_desenhar_cena(surf, mg):
         pygame.draw.rect(surf, mg["msg_cor"], pill, width=2)
         surf.blit(img, img.get_rect(center=pill.center))
 
-    # piscada vermelha quando erra
     if mg["flash"] > 0:
         FLASH_MP.set_alpha(int(120 * mg["flash"] / 0.3))
         surf.blit(FLASH_MP, MP_CENA.topleft)
@@ -1917,7 +1817,6 @@ def desenhar_minigame_polen(surf, cursor, mg):
     pygame.draw.rect(surf, COR_BORDA, JANELA_P, width=2)
     desenhar_botao_fechar(surf, FECHAR_P, cursor)
 
-    # cabeçalho: contador, pedidos, pontos e vidas
     cy_h = FECHAR_P.centery
     surf.blit(icone_relogio_p, icone_relogio_p.get_rect(midleft=(JANELA_P.left + 12, cy_h)))
     seg = max(0, math.ceil(mg["tempo"]))
@@ -1932,7 +1831,6 @@ def desenhar_minigame_polen(surf, cursor, mg):
         ic = icone_coracao if i < mg["vidas"] else icone_coracao_vazio
         surf.blit(ic, ic.get_rect(midleft=(hx + i * passo_c, cy_h)))
 
-    # regras de validação (sempre visíveis)
     pygame.draw.rect(surf, (36, 40, 54), MP_REGRAS)
     pygame.draw.rect(surf, COR_BORDA, MP_REGRAS, width=2)
     l1 = "Flores cadastradas: " + ", ".join(MP_FLORES)
@@ -1943,10 +1841,9 @@ def desenhar_minigame_polen(surf, cursor, mg):
     desenhar_texto(surf, fonte_que_cabe(l2, larg_r, fonte_mini, fonte_micro), l2, BRANCO,
                    (MP_REGRAS.left + 10, MP_REGRAS.centery + 9), "midleft")
 
-    # cartões dos pedidos
     clip_ant = surf.get_clip()
     surf.set_clip(MP_ZONA_CARDS.clip(clip_ant))
-    for slot in range(MP_SLOTS):                          # contorno dos lugares vazios
+    for slot in range(MP_SLOTS):                          
         pygame.draw.rect(surf, (48, 53, 70), mp_rect_cartao(slot), width=1)
     cursor_cartoes = cursor if mg["fase"] == "jogando" else (-1, -1)
     for slot, c in enumerate(mg["cartoes"]):
@@ -1956,10 +1853,8 @@ def desenhar_minigame_polen(surf, cursor, mg):
         mp_desenhar_cartao(surf, c, mp_rect_cartao(c["slot"]), (-1, -1), False, saindo=True)
     surf.set_clip(clip_ant)
 
-    # cena com a abelha e as flores
     mp_desenhar_cena(surf, mg)
 
-    # tela de instruções
     if mg["fase"] == "intro":
         surf.blit(ESCURECER_MG, (JANELA_P.left, CENA.top))
         card = pygame.Rect(JANELA_P.left + 40, JANELA_P.top + 46, JANELA_P.width - 80, 216)
@@ -1980,7 +1875,6 @@ def desenhar_minigame_polen(surf, cursor, mg):
             y += 4
         desenhar_botao(surf, BOTAO_COMECAR, "Começar", cursor)
 
-    # tela de resultado
     elif mg["fase"] == "fim":
         surf.blit(ESCURECER_MG, (JANELA_P.left, CENA.top))
         card = pygame.Rect(0, 0, 380, 200)
@@ -1997,13 +1891,7 @@ def desenhar_minigame_polen(surf, cursor, mg):
                        "Problema 100% concluído!" if venceu else "Problema 50% (só a pergunta)",
                        VERDE if venceu else (200, 200, 210), (card.centerx, card.top + 114), "center")
         desenhar_botao(surf, BOTAO_CONTINUAR, "Continuar", cursor)
-# ======================================================================
-# fim do minigame da entrega de pólen
-# ======================================================================
 
-# ======================================================================
-# FERRAMENTAS COMUNS DOS MINIGAMES NOVOS (3, 4 e 5)
-# ======================================================================
 FLASH_GEN = pygame.Surface((JANELA_P.width, JANELA_P.height - 34))
 FLASH_GEN.fill((255, 40, 40))
 
@@ -2062,7 +1950,7 @@ def mg_clique_base(mg, cursor):
         if BOTAO_CONTINUAR.collidepoint(cursor) or FECHAR_P.collidepoint(cursor):
             return True, (PONTOS_DESAFIO if mg["resultado"] == "venceu" else PONTOS_DESAFIO // 2)
         return True, None
-    if FECHAR_P.collidepoint(cursor):                 # desistir
+    if FECHAR_P.collidepoint(cursor):                 
         return True, PONTOS_DESAFIO // 2
     if fase == "intro":
         if BOTAO_COMECAR.collidepoint(cursor):
@@ -2149,11 +2037,6 @@ def desenhar_tracejado(surf, cor, p1, p2, largura=2, traco=8, vazio=6):
         pygame.draw.line(surf, cor, (p1[0] + ux * d, p1[1] + uy * d), (p1[0] + ux * e, p1[1] + uy * e), largura)
         d += traco + vazio
 
-# ======================================================================
-# MINIGAME 3: ORGANIZANDO A COLMEIA (Cache e otimização)
-# As abelhas buscam os mesmos recursos toda hora. O jogador arrasta cada
-# recurso para o depósito certo: os mais pedidos vão para o RÁPIDO (cache).
-# ======================================================================
 MC_VIDAS = 3
 MC_PTS = 10
 MC_RECURSOS = ["Néctar", "Pólen", "Mel", "Cera", "Água", "Própolis", "Geleia", "Resina", "Larvas", "Ervas"]
@@ -2268,7 +2151,6 @@ def desenhar_minigame_cache(surf, cursor, mg):
     arr = mg["arrasto"] if jogando else None
     T = JANELA_P.top
 
-    # depósitos
     for t, (nome, cap, dist) in enumerate(MC_DEPOSITOS):
         r = mc_rect_dep(t)
         hover = arr is not None and r.collidepoint(cursor)
@@ -2283,7 +2165,6 @@ def desenhar_minigame_cache(surf, cursor, mg):
         if it["lugar"]:
             mc_desenhar_chip(surf, it, mc_rect_slot(*it["lugar"]), True, (40, 100, 60), (90, 200, 110))
 
-    # deslocamentos (quanto menor, melhor)
     custo = mc_custo(mg["itens"])
     desenhar_texto(surf, fonte_mini, f"Deslocamentos por minuto: {custo}", BRANCO,
                    (JANELA_P.left + 8, T + 183), "midleft")
@@ -2297,12 +2178,10 @@ def desenhar_minigame_cache(surf, cursor, mg):
     mx = barra.left + int(barra.width * mg["custo_meta"] / mg["custo_ini"])
     pygame.draw.line(surf, (255, 225, 90), (mx, barra.top - 3), (mx, barra.bottom + 2), 2)
 
-    # mensagem ou dica
     if not mg_desenhar_msg(surf, mg, T + 203):
         desenhar_texto(surf, fonte_micro, "Arraste cada recurso para o depósito certo (o número é de pedidos por minuto).",
                        (170, 175, 190), (JANELA_P.centerx, T + 212), "center")
 
-    # pilha de recursos
     for i in range(len(mg["itens"])):
         pygame.draw.rect(surf, (48, 53, 70), mc_rect_pilha(i), width=1)
     for it in mg["itens"]:
@@ -2311,7 +2190,6 @@ def desenhar_minigame_cache(surf, cursor, mg):
             quente = jogando and arr is None and r.collidepoint(cursor)
             mc_desenhar_chip(surf, it, r, False, COR_HOVER if quente else (70, 76, 98))
 
-    # recurso sendo arrastado
     if arr:
         r = pygame.Rect(cursor[0] - arr["ox"], cursor[1] - arr["oy"], 108, 40)
         pygame.draw.rect(surf, (20, 22, 30), r.move(4, 4))
@@ -2326,11 +2204,6 @@ def desenhar_minigame_cache(surf, cursor, mg):
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Colmeia otimizada!", "Colmeia congestionada!")
 
-# ======================================================================
-# MINIGAME 4: REPARE A COLMEIA (Testes de regressão)
-# Duas grades de favos: a versão estável e a atualizada. O jogador clica
-# nas células da versão atualizada que ficaram diferentes da referência.
-# ======================================================================
 MR_VIDAS = 3
 MR_PTS = 10
 MR_RAIO = 24
@@ -2455,15 +2328,14 @@ def desenhar_minigame_regressao(surf, cursor, mg):
         mr_desenhar_celula(surf, mg["ref"][idx], cx0, cy0)
         cx1, cy1 = mr_centro(1, idx)
         if idx in mg["corrigidas"]:
-            mr_desenhar_celula(surf, mg["ref"][idx], cx1, cy1)           # reparada: volta a ficar igual
+            mr_desenhar_celula(surf, mg["ref"][idx], cx1, cy1)           
             pygame.draw.polygon(surf, VERDE, mr_hex(cx1, cy1, MR_RAIO - 1), 3)
         else:
             mr_desenhar_celula(surf, mg["novo"][idx], cx1, cy1)
-        if mg["erros_cel"].get(idx, 0) > mg["relogio"]:                  # clique errado
+        if mg["erros_cel"].get(idx, 0) > mg["relogio"]:                 
             for (px, py) in ((cx0, cy0), (cx1, cy1)):
                 pygame.draw.polygon(surf, VERMELHO, mr_hex(px, py, MR_RAIO - 1), 3)
 
-    # destaque da célula sob o mouse
     if mg["fase"] == "jogando":
         for g in (0, 1):
             for idx in range(MR_COLS * MR_LINHAS):
@@ -2487,11 +2359,6 @@ def desenhar_minigame_regressao(surf, cursor, mg):
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Colmeia reparada!", "Colmeia com defeitos!")
 
-# ======================================================================
-# MINIGAME 5: CONECTANDO A COLMEIA (APIs)
-# Os setores perderam a comunicação. O jogador arrasta linhas entre os setores
-# (só pelas rotas disponíveis) para que cada mensagem chegue ao destino.
-# ======================================================================
 MA_VIDAS = 3
 MA_NOMES = ["Portaria", "Armazém", "Berçário", "Central", "Rainha", "Pesquisa", "Mercado"]
 MA_POS = [(46, 120), (170, 40), (170, 200), (300, 120), (430, 40), (430, 200), (530, 120)]
@@ -2642,11 +2509,10 @@ def desenhar_minigame_api(surf, cursor, mg):
                 break
             resto -= seg
 
-    # setores
     alvo = ma_no_em(cursor, 12) if arr else None
     for i, nome in enumerate(MA_NOMES):
         px, py = ma_pos(i)
-        for k, (o, d) in enumerate(mg["mensagens"]):          # anel colorido: origem/destino de uma mensagem
+        for k, (o, d) in enumerate(mg["mensagens"]):  
             if i in (o, d):
                 pygame.draw.circle(surf, MA_COR_MSG[k], (px, py), MA_NO_R + 6, 3)
         cor_no = (240, 190, 60) if nome == "Central" else (60, 100, 180)
@@ -2654,7 +2520,6 @@ def desenhar_minigame_api(surf, cursor, mg):
         pygame.draw.circle(surf, BRANCO if i == alvo else (210, 215, 225), (px, py), MA_NO_R, 3 if i == alvo else 2)
         desenhar_texto(surf, fonte_micro, nome, BRANCO, (px, py + MA_NO_R + 14), "center", sombra=SOMBRA)
 
-    # lista de mensagens
     for k, (o, d) in enumerate(mg["mensagens"]):
         r = pygame.Rect(JANELA_P.left + 8 + k * 192, T + 296, 184, 30)
         feita = k in mg["entregues"]
@@ -2674,34 +2539,21 @@ def desenhar_minigame_api(surf, cursor, mg):
             f"1 minuto e {MA_VIDAS} vidas. Rota inválida = -1 vida. Fechar (X) = desistir (50%)."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Comunicação restabelecida!", "Setores incomunicáveis!")
-# ======================================================================
-# fim dos minigames 3, 4 e 5
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 6: FLUXO DE ABELHAS (Controle de concorrência)
-# Três abelhas precisam modificar recursos compartilhados da colmeia.
-# Cada cartão é uma tarefa: abelha + número da tarefa + recurso usado.
-# O jogador monta a linha do tempo arrastando os cartões. Cartões na mesma
-# coluna rodam AO MESMO TEMPO, então:
-#   - duas abelhas não podem mexer no mesmo recurso na mesma coluna;
-#   - cada abelha faz as suas tarefas na ordem (1, 2, 3).
-# Depois o jogador clica em EXECUTAR e as colunas rodam uma a uma.
-# ======================================================================
 MF_VIDAS = 3
-MF_PTS = 10                 # pontos por coluna executada sem conflito (só enfeite)
+MF_PTS = 10                 
 MF_ABELHAS = [("A", (250, 200, 50)), ("B", (110, 180, 240)), ("C", (240, 130, 190))]
 MF_RECURSOS = ["Mel", "Pólen", "Cera", "Néctar"]
 MF_COR_REC = {"Mel": (235, 150, 40), "Pólen": (250, 230, 90), "Cera": (230, 215, 170),
               "Néctar": (190, 120, 230)}
 MF_ACOES = ["atualizar", "gravar", "consumir", "repor"]
-MF_TAREFAS = 3              # tarefas por abelha
-MF_COLS = MF_TAREFAS + 1    # tempos da linha de execução (cada abelha tem 1 tempo livre)
-MF_MAX_SOLUCOES = 3         # o sorteio só aceita partidas com poucas soluções (mais desafiador)
-MF_VEL_EXEC = 0.6           # segundos para executar cada coluna
+MF_TAREFAS = 3             
+MF_COLS = MF_TAREFAS + 1  
+MF_MAX_SOLUCOES = 3         
+MF_VEL_EXEC = 0.6          
 
 MF_CARD_W, MF_CARD_H = 112, 36
-MF_ROT_W = 76               # coluna com o nome das abelhas
+MF_ROT_W = 76              
 MF_GRADE_X = JANELA_P.left + 8 + MF_ROT_W
 MF_GRADE_Y = JANELA_P.top + 78
 MF_CEL_W = (JANELA_P.width - 16 - MF_ROT_W) // MF_COLS
@@ -2781,8 +2633,8 @@ def criar_minigame_fluxo():
     mg = mg_novo()
     mg["itens"] = mf_gerar()
     mg["arrasto"] = None
-    mg["exec"] = None           # execução em andamento: {"col", "t", "feitos"}
-    mg["feitas"] = 0            # colunas já executadas sem conflito
+    mg["exec"] = None           
+    mg["feitas"] = 0           
     mg["erro_cels"] = set()
     mg["erro_ate"] = 0.0
     return mg
@@ -2802,7 +2654,6 @@ def mf_executar_coluna(mg):
     col = e["col"]
     nessa = sorted((t for t in mg["itens"] if t["cel"] and t["cel"][1] == col), key=lambda t: t["abelha"])
 
-    # conflito: duas abelhas mexendo no mesmo recurso ao mesmo tempo
     por_rec = {}
     for t in nessa:
         por_rec.setdefault(t["recurso"], []).append(t)
@@ -2813,7 +2664,6 @@ def mf_executar_coluna(mg):
                      f"Conflito! As abelhas {nomes} mexeram em {rec} ao mesmo tempo. -1 vida")
             return
 
-    # ordem: cada abelha faz a tarefa 1, depois a 2, depois a 3
     for t in nessa:
         b = t["abelha"]
         esperado = e["feitos"][b] + 1
@@ -2845,7 +2695,7 @@ def clicar_minigame_fluxo(mg, cursor):
     tratado, pts = mg_clique_base(mg, cursor)
     if tratado:
         return pts
-    if mg["exec"] is not None:                       # executando: espera terminar
+    if mg["exec"] is not None:                     
         return None
     if MF_BOTAO_EXEC.collidepoint(cursor):
         if all(t["cel"] for t in mg["itens"]):
@@ -2870,7 +2720,7 @@ def soltar_minigame_fluxo(mg, cursor):
         return None
     t = a["item"]
     alvo = mf_cel_em(cursor)
-    if alvo is None:                                 # soltou fora da grade: volta para a pilha
+    if alvo is None:                                 
         t["cel"] = None
         return None
     if alvo[0] != t["abelha"]:
@@ -2880,7 +2730,7 @@ def soltar_minigame_fluxo(mg, cursor):
     ocupante = next((x for x in mg["itens"] if x["cel"] == alvo), None)
     if ocupante is t:
         return None
-    if ocupante is not None:                         # troca de lugar com o cartão que estava lá
+    if ocupante is not None:                     
         ocupante["cel"] = t["cel"]
     t["cel"] = alvo
     return None
@@ -2905,15 +2755,13 @@ def desenhar_minigame_fluxo(surf, cursor, mg):
     jogando = mg["fase"] == "jogando"
     e = mg["exec"]
     arr = mg["arrasto"] if jogando and e is None else None
-    livre = jogando and e is None and arr is None    # pode destacar cartões sob o mouse
+    livre = jogando and e is None and arr is None    
 
-    # mensagem ou dica
     if not mg_desenhar_msg(surf, mg, T + 38):
         dica = "Mesma coluna = mesmo tempo: sem recurso repetido e cada abelha na ordem 1, 2, 3."
         desenhar_texto(surf, fonte_que_cabe(dica, JANELA_P.width - 20, fonte_micro), dica,
                        (170, 175, 190), (JANELA_P.centerx, T + 48), "center")
 
-    # colunas (tempos)
     for col in range(MF_COLS):
         fundo_col = pygame.Rect(MF_GRADE_X + col * MF_CEL_W - 2, MF_GRADE_Y - 18,
                                 MF_CEL_W, len(MF_ABELHAS) * MF_CEL_H + 18)
@@ -2928,14 +2776,12 @@ def desenhar_minigame_fluxo(surf, cursor, mg):
         desenhar_texto(surf, fonte_micro, f"Tempo {col + 1}", cor_b if cor_b != (60, 66, 84) else (200, 200, 210),
                        (fundo_col.centerx, MF_GRADE_Y - 9), "center")
 
-    # nomes das abelhas (linhas)
     for b, (letra, cor) in enumerate(MF_ABELHAS):
         cy = mf_rect_cel(b, 0).centery
         spr = SPRITES_DIR["abelha"]
         surf.blit(spr, spr.get_rect(midleft=(JANELA_P.left + 10, cy)))
         desenhar_texto(surf, fonte, letra, cor, (JANELA_P.left + 62, cy), "midleft", sombra=SOMBRA)
 
-    # células (destaque de onde vai cair o cartão arrastado)
     alvo = mf_cel_em(cursor) if arr else None
     for lin in range(len(MF_ABELHAS)):
         for col in range(MF_COLS):
@@ -2947,11 +2793,9 @@ def desenhar_minigame_fluxo(surf, cursor, mg):
             else:
                 pygame.draw.rect(surf, (60, 66, 84), r, width=1)
 
-    # pilha de tarefas
     for i in range(len(mg["itens"])):
         pygame.draw.rect(surf, (48, 53, 70), mf_rect_pilha(i), width=1)
 
-    # cartões
     for t in mg["itens"]:
         if arr and arr["item"] is t:
             continue
@@ -2963,18 +2807,15 @@ def desenhar_minigame_fluxo(surf, cursor, mg):
         else:
             mf_desenhar_cartao(surf, t, r)
 
-    # células do conflito
     if mg["relogio"] < mg["erro_ate"]:
         for cel in mg["erro_cels"]:
             pygame.draw.rect(surf, VERMELHO, mf_rect_cel(*cel).inflate(2, 2), width=3)
 
-    # cartão sendo arrastado
     if arr:
         r = pygame.Rect(cursor[0] - arr["ox"], cursor[1] - arr["oy"], MF_CARD_W, MF_CARD_H)
         pygame.draw.rect(surf, (20, 22, 30), r.move(4, 4))
         mf_desenhar_cartao(surf, arr["item"], r, (95, 110, 150), BRANCO)
 
-    # botão executar
     cinza = dict(cor=(70, 74, 88), cor_hover=(70, 74, 88))
     if e is not None:
         desenhar_botao(surf, MF_BOTAO_EXEC, "Executando...", (-1, -1), fnt=fonte_peq, **cinza)
@@ -2992,29 +2833,19 @@ def desenhar_minigame_fluxo(surf, cursor, mg):
             f"Depois clique em EXECUTAR. 1 minuto e {MF_VIDAS} vidas: cada conflito = -1 vida. Fechar (X) = desistir (50%)."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Execução sem conflitos!", "Conflito de concorrência!")
-# ======================================================================
-# fim do minigame 6
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 7: RECONSTRUINDO O TRANSPORTE (Atomicidade - ACID)
-# Uma abelha transporta mel de um depósito para outro. A transferência
-# precisa ser ATÔMICA: ou acontece inteira (commit) ou é desfeita por
-# completo (rollback). O jogador clica nas etapas na ordem certa; em
-# algumas rodadas acontece uma falha simulada e ele precisa desfazer tudo.
-# ======================================================================
 MT_VIDAS = 3
-MT_RODADAS = 4             # quantas transferências na partida
-MT_FALHAS = ["transporte", "confirmar"]   # tipos de falha (cada um aparece em uma rodada)
-MT_CAP = 120               # quantidade de mel que enche o pote inteiro (só visual)
-MT_DUR_VOO = 1.3           # segundos do voo da abelha
-MT_PAUSA_RODADA = 1.2      # pausa entre uma transferência e outra
-MT_PASSOS = 5              # iniciar, retirar, transportar, adicionar, confirmar
+MT_RODADAS = 4             
+MT_FALHAS = ["transporte", "confirmar"]   
+MT_CAP = 120              
+MT_DUR_VOO = 1.3           
+MT_PAUSA_RODADA = 1.2      
+MT_PASSOS = 5             
 
 MT_CENA = pygame.Rect(JANELA_P.left + 2, JANELA_P.top + 56, JANELA_P.width - 4, 150)
 MT_CHAO = JANELA_P.top + 190
-MT_POTE_X = [JANELA_P.left + 70, JANELA_P.right - 70]     # centro dos depósitos A e B
-MT_VOO_Y = JANELA_P.top + 128                              # altura da abelha parada
+MT_POTE_X = [JANELA_P.left + 70, JANELA_P.right - 70]     
+MT_VOO_Y = JANELA_P.top + 128                              
 MT_LOG = pygame.Rect(0, 0, 220, 46)
 MT_LOG.midtop = (JANELA_P.centerx, JANELA_P.top + 140)
 
@@ -3037,18 +2868,18 @@ def mt_nome_passo(mg, i):
 
 def mt_nova_rodada(mg):
     r = mt_rodada(mg)
-    if mg["dep"][r["orig"]] < 25:                  # origem quase vazia: inverte o sentido
+    if mg["dep"][r["orig"]] < 25:                 
         r["orig"] = 1 - r["orig"]
     r["qtd"] = random.choice(range(10, min(40, mg["dep"][r["orig"]] - 10) + 1, 5))
-    mg["feitos"] = 0                               # próxima etapa a executar
-    mg["snap"] = None                              # estado salvo no início da transação
+    mg["feitos"] = 0                              
+    mg["snap"] = None                              
     mg["carga"] = 0
-    mg["p"] = 0.0                                  # posição da abelha no caminho (0 = origem, 1 = destino)
+    mg["p"] = 0.0                                 
     mg["anim"] = None
     mg["falhou"] = None
     mg["gota"] = None
     mg["log"] = []
-    mg["slots"] = random.sample(range(MT_PASSOS), MT_PASSOS)   # slots[k] = etapa no botão k
+    mg["slots"] = random.sample(range(MT_PASSOS), MT_PASSOS)   
     mg["total_ini"] = sum(mg["dep"])
 
 def criar_minigame_atomicidade():
@@ -3086,7 +2917,7 @@ def mt_clicar_passo(mg, i):
         mg_erro(mg, "Houve uma falha! Não continue: desfaça a transação (rollback). -1 vida", mt_motivo_derrota())
         return
     if i < mg["feitos"]:
-        return                                     # etapa já feita
+        return                                     
     if i != mg["feitos"]:
         mg_erro(mg, "Ordem errada! Essa etapa não pode ser feita agora. -1 vida", mt_motivo_derrota())
         return
@@ -3139,7 +2970,6 @@ def atualizar_minigame_atomicidade(mg, dt):
     if dt is None:
         return
 
-    # voo da abelha
     a = mg["anim"]
     if a is not None:
         a["t"] += dt
@@ -3157,13 +2987,11 @@ def atualizar_minigame_atomicidade(mg, dt):
             mg["anim"] = None
             mt_registrar(mg, "Mel chegou ao destino")
 
-    # gota de mel caindo
     g = mg["gota"]
     if g is not None and g["y"] < MT_CHAO - 4:
         g["vy"] += 600 * dt
         g["y"] = min(MT_CHAO - 4.0, g["y"] + g["vy"] * dt)
 
-    # pausa entre rodadas
     if mg["entre"] > 0:
         mg["entre"] -= dt
         if mg["entre"] <= 0:
@@ -3174,7 +3002,7 @@ def clicar_minigame_atomicidade(mg, cursor):
     tratado, pts = mg_clique_base(mg, cursor)
     if tratado:
         return pts
-    if mg["anim"] is not None or mg["entre"] > 0:   # esperando o voo ou a próxima rodada
+    if mg["anim"] is not None or mg["entre"] > 0:  
         return None
     if mt_rect_botao(5).collidepoint(cursor):
         mt_rollback(mg)
@@ -3185,7 +3013,6 @@ def clicar_minigame_atomicidade(mg, cursor):
             break
     return None
 
-# ---------- desenho do minigame da atomicidade ----------
 def mt_pos_abelha(mg):
     o = mt_rodada(mg)["orig"]
     dirx = 1 if o == 0 else -1
@@ -3218,7 +3045,6 @@ def mt_desenhar_cena(surf, mg):
     T = JANELA_P.top
     r = mt_rodada(mg)
 
-    # céu e grama
     cores_ceu = [(104, 180, 238), (130, 196, 243), (158, 212, 247), (188, 228, 250)]
     alt = (MT_CHAO - MT_CENA.top) // len(cores_ceu) + 1
     for i, cor in enumerate(cores_ceu):
@@ -3226,11 +3052,9 @@ def mt_desenhar_cena(surf, mg):
     pygame.draw.rect(surf, (88, 160, 72), (MT_CENA.left, MT_CHAO, MT_CENA.width, MT_CENA.bottom - MT_CHAO))
     pygame.draw.rect(surf, (120, 190, 90), (MT_CENA.left, MT_CHAO, MT_CENA.width, 3))
 
-    # depósitos
     mt_desenhar_pote(surf, r["orig"], mg["dep"][r["orig"]], "origem")
     mt_desenhar_pote(surf, 1 - r["orig"], mg["dep"][1 - r["orig"]], "destino")
 
-    # informações da transferência
     seta = "A -> B" if r["orig"] == 0 else "B -> A"
     desenhar_texto(surf, fonte_mini, f"Transferência {mg['r'] + 1}/{MT_RODADAS}: {r['qtd']} de mel  {seta}",
                    BRANCO, (JANELA_P.centerx, T + 66), "center", sombra=SOMBRA)
@@ -3247,7 +3071,6 @@ def mt_desenhar_cena(surf, mg):
     r2 = desenhar_texto(surf, fonte_micro, "  |  Transação: ", BRANCO, (r1.right, T + 84), "midleft", sombra=SOMBRA)
     desenhar_texto(surf, fonte_micro, estado, cor_e, (r2.right, T + 84), "midleft", sombra=SOMBRA)
 
-    # registro (log) da transação
     pygame.draw.rect(surf, (25, 28, 36), MT_LOG)
     pygame.draw.rect(surf, (120, 130, 150), MT_LOG, width=2)
     passo_l = fonte_micro.get_linesize()
@@ -3257,7 +3080,6 @@ def mt_desenhar_cena(surf, mg):
         desenhar_texto(surf, fonte_que_cabe(linha, MT_LOG.width - 12, fonte_micro), linha, cor,
                        (MT_LOG.left + 6, MT_LOG.top + 4 + k * passo_l))
 
-    # mel que caiu
     g = mg["gota"]
     if g is not None:
         if g["y"] >= MT_CHAO - 4:
@@ -3265,18 +3087,17 @@ def mt_desenhar_cena(surf, mg):
         else:
             pygame.draw.circle(surf, (235, 160, 40), (int(g["x"]), int(g["y"])), 7)
 
-    # abelha
     bx, by = mt_pos_abelha(mg)
     sprites = SPRITES_DIR if r["orig"] == 0 else SPRITES_ESQ
     if mg["falhou"] == "transporte":
-        spr = pygame.transform.flip(sprites["abelha"], False, True)       # tonta, de cabeça para baixo
+        spr = pygame.transform.flip(sprites["abelha"], False, True)       
         balanco = 0
     else:
         spr = sprites["abelha"]
         balanco = math.sin(mg["relogio"] * 10) * 3
     bx, by = int(bx), int(by + balanco)
     surf.blit(spr, spr.get_rect(center=(bx, by)))
-    if mg["carga"] > 0:                                                # mel que ela carrega
+    if mg["carga"] > 0:                                                
         pygame.draw.circle(surf, (255, 200, 60), (bx, by + 18), 9)
         pygame.draw.circle(surf, (170, 110, 20), (bx, by + 18), 9, width=1)
         desenhar_texto(surf, fonte_micro, str(mg["carga"]), (40, 25, 10), (bx, by + 18), "center")
@@ -3299,7 +3120,6 @@ def desenhar_minigame_atomicidade(surf, cursor, mg):
 
     mt_desenhar_cena(surf, mg)
 
-    # botões das etapas (embaralhados)
     for slot, i in enumerate(mg["slots"]):
         rb = mt_rect_botao(slot)
         nome = mt_nome_passo(mg, i)
@@ -3315,7 +3135,6 @@ def desenhar_minigame_atomicidade(surf, cursor, mg):
         desenhar_texto(surf, fonte_que_cabe(nome, rb.width - 12, fonte_peq, fonte_mini, fonte_micro),
                        nome, BRANCO, rb.center, "center")
 
-    # botão desfazer (rollback)
     rb = mt_rect_botao(5)
     if not ativo:
         fundo = (90, 60, 64)
@@ -3328,7 +3147,6 @@ def desenhar_minigame_atomicidade(surf, cursor, mg):
     desenhar_texto(surf, fonte_que_cabe(txt_rb, rb.width - 12, fonte_peq, fonte_mini, fonte_micro),
                    txt_rb, BRANCO, rb.center, "center")
 
-    # situação de cada transferência
     for k, rod in enumerate(mg["rodadas"]):
         rr = pygame.Rect(JANELA_P.left + 8 + k * 144, T + 298, 136, 28)
         if rod["resultado"] == "concluida":
@@ -3350,27 +3168,16 @@ def desenhar_minigame_atomicidade(surf, cursor, mg):
             f"{MT_RODADAS} transferências, 1 minuto e {MT_VIDAS} vidas. Etapa fora de ordem ou seguir após falha = -1 vida."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Transporte confiável!", "Mel perdido no caminho!")
-# ======================================================================
-# fim do minigame 7
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 8: BLOQUEANDO A FALHA (Circuit Breaker)
-# Vários setores conversam com a Central. Um setor começa a falhar e as
-# abelhas continuam tentando falar com ele, sobrecarregando a colmeia.
-# O jogador acha a conexão com falha (luz vermelha) e clica nela para
-# interromper (abrir o circuito). Depois que o setor se recupera (luz azul),
-# clica de novo para restabelecer a comunicação (fechar o circuito).
-# ======================================================================
 CB_VIDAS = 3
-CB_INCIDENTES = 3          # quantas falhas precisam ser contidas
-CB_RECUPERACAO = 5.0       # segundos que o setor leva para se recuperar com o circuito aberto
-CB_PRIMEIRA_FALHA = 2.0    # segundos até a primeira falha
-CB_ENTRE_FALHAS = (2.0, 3.5)   # intervalo sorteado entre uma falha e a próxima
-CB_LENTOS = 2              # conexões saudáveis que ficam lentas (amarelas) por causa da sobrecarga
-CB_DANO_FALHA = 9.0        # saúde perdida por segundo enquanto a conexão com falha está ativa
-CB_DANO_ISOLADO = 4.0      # saúde perdida por segundo se o setor recuperado continua desligado
-CB_RECUPERA = 4.0          # saúde recuperada por segundo quando está tudo sob controle
+CB_INCIDENTES = 3          
+CB_RECUPERACAO = 5.0       
+CB_PRIMEIRA_FALHA = 2.0   
+CB_ENTRE_FALHAS = (2.0, 3.5)   
+CB_LENTOS = 2              
+CB_DANO_FALHA = 9.0        
+CB_DANO_ISOLADO = 4.0     
+CB_RECUPERA = 4.0          
 CB_SETORES = ["Portaria", "Armazém", "Berçário", "Rainha", "Pesquisa", "Mercado"]
 CB_CENTRO = (JANELA_P.centerx, JANELA_P.top + 170)
 CB_RAIO_X, CB_RAIO_Y = 220, 85
@@ -3436,7 +3243,6 @@ def atualizar_minigame_circuito(mg, dt):
         mg_encerrar(mg, False, "As falhas derrubaram a colmeia inteira!")
         return
 
-    # setores em recuperação (circuito aberto)
     for k, c in enumerate(mg["conns"]):
         if c["estado"] == "aberto":
             c["t"] -= dt
@@ -3444,7 +3250,6 @@ def atualizar_minigame_circuito(mg, dt):
                 c["estado"] = "pronto"
                 mg_msg(mg, f"{CB_SETORES[k]} se recuperou! Clique na conexão para religar.", (130, 200, 250), 2.5)
 
-    # próxima falha (só quando a anterior foi resolvida)
     if all(e == "ok" for e in estados) and mg["resolvidos"] < CB_INCIDENTES:
         mg["proximo_em"] -= dt
         if mg["proximo_em"] <= 0:
@@ -3480,7 +3285,6 @@ def clicar_minigame_circuito(mg, cursor):
             mg_encerrar(mg, True, "As falhas foram contidas sem derrubar a colmeia!", 1.2)
     return None
 
-# ---------- desenho do minigame do circuit breaker ----------
 def cb_ponto(a, b, f):
     return int(a[0] + (b[0] - a[0]) * f), int(a[1] + (b[1] - a[1]) * f)
 
@@ -3493,15 +3297,15 @@ def cb_desenhar_pulsos(surf, mg, s, cor, vel, gap, falha=False):
         if d > comp:
             continue
         f = d / comp
-        if falha:                                   # pedidos da Central que morrem antes de chegar
+        if falha:                                   
             if f > 0.72:
                 continue
             pygame.draw.circle(surf, cor, cb_ponto(CB_CENTRO, s, f), 4)
-        elif j % 2 == 0:                            # pedidos indo para a Central
+        elif j % 2 == 0:                            
             pygame.draw.circle(surf, cor, cb_ponto(s, CB_CENTRO, f), 3)
-        else:                                       # respostas voltando
+        else:                                      
             pygame.draw.circle(surf, (235, 240, 250), cb_ponto(CB_CENTRO, s, f), 3)
-    if falha and int(mg["relogio"] * 6) % 2 == 0:  # pedidos falhando
+    if falha and int(mg["relogio"] * 6) % 2 == 0:  
         x, y = cb_ponto(CB_CENTRO, s, 0.76)
         desenhar_x(surf, pygame.Rect(x - 7, y - 7, 14, 14), (255, 90, 90), margem=0, largura=3)
 
@@ -3519,7 +3323,6 @@ def desenhar_minigame_circuito(surf, cursor, mg):
 
     hover = cb_conexao_em(cursor) if jogando else None
 
-    # conexões
     for k, c in enumerate(mg["conns"]):
         s = cb_pos(k)
         meio = cb_ponto(s, CB_CENTRO, 0.5)
@@ -3545,7 +3348,6 @@ def desenhar_minigame_circuito(surf, cursor, mg):
             desenhar_tracejado(surf, (130, 200, 250) if pisca else (70, 110, 150), s, CB_CENTRO, 3)
             cor_luz = (130, 200, 250) if pisca else (60, 100, 150)
 
-        # luz da conexão
         pygame.draw.circle(surf, (20, 22, 30), meio, 12)
         pygame.draw.circle(surf, cor_luz, meio, 9)
         if e == "aberto":
@@ -3555,7 +3357,6 @@ def desenhar_minigame_circuito(surf, cursor, mg):
         elif e == "falha" and pisca:
             desenhar_texto(surf, fonte_peq, "!", BRANCO, meio, "center")
 
-    # setores
     for k, nome in enumerate(CB_SETORES):
         x, y = cb_pos(k)
         e = mg["conns"][k]["estado"]
@@ -3576,13 +3377,11 @@ def desenhar_minigame_circuito(surf, cursor, mg):
         else:
             desenhar_texto(surf, fonte_micro, nome, BRANCO, (x, y + CB_NO_R + 10), "center", sombra=SOMBRA)
 
-    # Central (fica laranja quando está sobrecarregada)
     cor_anel = (240, 150, 60) if houve_falha and pisca else (210, 215, 225)
     pygame.draw.circle(surf, (240, 190, 60), CB_CENTRO, 24)
     pygame.draw.circle(surf, cor_anel, CB_CENTRO, 24, 3)
     desenhar_texto(surf, fonte_micro, "Central", (40, 25, 10), CB_CENTRO, "center")
 
-    # saúde da colmeia e legenda
     pygame.draw.line(surf, COR_BORDA, (JANELA_P.left + 2, T + 288), (JANELA_P.right - 2, T + 288), 1)
     desenhar_texto(surf, fonte_mini, "Saúde da colmeia", BRANCO, (CB_BARRA.left - 10, CB_BARRA.centery), "midright")
     pygame.draw.rect(surf, (20, 22, 30), CB_BARRA)
@@ -3607,21 +3406,11 @@ def desenhar_minigame_circuito(surf, cursor, mg):
             f"Quando o setor se recuperar (luz azul), clique para religar. {CB_INCIDENTES} falhas, 1 minuto e {CB_VIDAS} vidas. Conexão errada = -1 vida."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Falha contida!", "Colmeia sobrecarregada!")
-# ======================================================================
-# fim do minigame 8
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 9: COFRE SECRETO (Hash e proteção de senhas)
-# Cartões com diferentes jeitos de guardar senhas. O jogador arrasta cada
-# um para ARMAZENAMENTO SEGURO ou ARMAZENAMENTO INSEGURO. Cada cartão mostra
-# como a senha "mel123" ficaria gravada no banco.
-# ======================================================================
 MH_VIDAS = 3
 MH_PTS = 10
-MH_SEGUROS = 3             # quantos cartões seguros vêm na partida
-MH_INSEGUROS = 5           # quantos inseguros (o "Texto puro" sempre vem)
-# (nome, é seguro?, como a senha fica gravada, explicação)
+MH_SEGUROS = 3            
+MH_INSEGUROS = 5          
 MH_METODOS = [
     ("Texto puro", False, "mel123", "Texto puro: qualquer um que acessar o banco lê a senha!"),
     ("Só esconder na tela", False, "mel123 (tela: ******)", "Esconder com **** só muda a tela: no banco a senha continua legível."),
@@ -3707,7 +3496,6 @@ def soltar_minigame_cofre(mg, cursor):
             break
     return None
 
-# ---------- desenho do minigame do cofre ----------
 def mh_cortar(texto, fnt, largura):
     """Corta o texto com '...' até caber na largura."""
     if fnt.size(texto)[0] <= largura:
@@ -3748,7 +3536,6 @@ def mh_desenhar_cofre(surf, mg):
     pygame.draw.circle(surf, luz, (porta.right - 9, porta.top + 9), 4)
     desenhar_texto(surf, fonte_mini, "Cofre", (255, 225, 90), (c.centerx, c.top + 8), "center")
 
-    # barra de proteção
     desenhar_texto(surf, fonte_micro, "Proteção", (200, 200, 210), (c.centerx, c.top + 100), "center")
     barra = pygame.Rect(c.left + 6, c.top + 110, c.width - 12, 10)
     pygame.draw.rect(surf, (20, 22, 30), barra)
@@ -3769,7 +3556,6 @@ def desenhar_minigame_cofre(surf, cursor, mg):
         desenhar_texto(surf, fonte_que_cabe(dica, JANELA_P.width - 20, fonte_micro), dica,
                        (170, 175, 190), (JANELA_P.centerx, T + 46), "center")
 
-    # zonas
     for z, (nome, seguro, cor) in enumerate(MH_ZONAS):
         r = mh_rect_zona(z)
         hover = arr is not None and r.collidepoint(cursor)
@@ -3791,7 +3577,6 @@ def desenhar_minigame_cofre(surf, cursor, mg):
 
     mh_desenhar_cofre(surf, mg)
 
-    # pilha de cartões
     for i in range(len(mg["itens"])):
         pygame.draw.rect(surf, (48, 53, 70), mh_rect_pilha(i), width=1)
     for it in mg["itens"]:
@@ -3800,7 +3585,6 @@ def desenhar_minigame_cofre(surf, cursor, mg):
             quente = jogando and arr is None and r.collidepoint(cursor)
             mh_desenhar_cartao(surf, it, r, COR_HOVER if quente else (70, 76, 98))
 
-    # explicação do último cartão
     caixa = pygame.Rect(JANELA_P.left + 8, T + 300, JANELA_P.width - 16, 28)
     pygame.draw.rect(surf, (25, 28, 36), caixa)
     pygame.draw.rect(surf, COR_BORDA, caixa, width=1)
@@ -3811,7 +3595,6 @@ def desenhar_minigame_cofre(surf, cursor, mg):
         desenhar_texto(surf, fonte_micro, "A caixinha verde mostra como a senha \"mel123\" fica gravada no banco.",
                        (170, 175, 190), caixa.center, "center")
 
-    # cartão sendo arrastado
     if arr:
         r = pygame.Rect(cursor[0] - arr["ox"], cursor[1] - arr["oy"], MH_CARD_W, MH_CARD_H)
         pygame.draw.rect(surf, (20, 22, 30), r.move(4, 4))
@@ -3825,29 +3608,17 @@ def desenhar_minigame_cofre(surf, cursor, mg):
             f"1 minuto e {MH_VIDAS} vidas. Categoria errada = -1 vida. Fechar (X) = desistir (50%)."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Cofre protegido!", "Senhas expostas!")
-# ======================================================================
-# fim do minigame 9
-# ======================================================================
 
-# ======================================================================
-# MINIGAME 10: REORGANIZANDO A COLMEIA (Arquitetura modular)
-# A colmeia foi construída bagunçada: tudo depende de tudo.
-# Etapa 1: o jogador arrasta cada setor para o grupo da sua responsabilidade
-#          (as dependências bagunçadas vão sumindo).
-# Etapa 2: os grupos viram módulos e o jogador conecta SÓ os módulos que
-#          precisam trocar informações (conexão desnecessária = -1 vida).
-# ======================================================================
-MO_TEMPO = 90.0            # este minigame tem duas etapas, então ganha 1min30
+MO_TEMPO = 90.0            
 MO_VIDAS = 3
 MO_PTS = 10
-MO_BAGUNCA = 16            # quantas dependências bagunçadas aparecem no começo
-MO_REQ = 3                 # quantas conexões são realmente necessárias
-# (nome do grupo, cor, setores)
+MO_BAGUNCA = 16            
+MO_REQ = 3                 
 MO_GRUPOS = [("Produção", (250, 200, 60), ["Coleta de néctar", "Fábrica de mel", "Estoque de mel"]),
              ("Cuidado", (240, 140, 190), ["Berçário", "Alimentar larvas", "Cuidar da rainha"]),
              ("Segurança", (235, 90, 90), ["Guarda da entrada", "Alarme", "Patrulha"]),
              ("Comunicação", (110, 180, 240), ["Mensageiras", "Mapa das flores", "Dança das abelhas"])]
-# (par de grupos, motivo) - a partida sorteia MO_REQ destas como necessárias
+
 MO_NECESSIDADES = [((0, 1), "Alimentar larvas precisa do mel do Estoque de mel."),
                    ((1, 2), "O Alarme precisa avisar quem vai Cuidar da rainha."),
                    ((0, 3), "O Mapa das flores guia a Coleta de néctar."),
@@ -3967,7 +3738,6 @@ def soltar_minigame_modular(mg, cursor):
             mo_conectar(mg, a["origem"], destino)
     return None
 
-# ---------- desenho do minigame da arquitetura modular ----------
 def mo_desenhar_bloco(surf, b, r, fundo=(70, 76, 98), borda=(140, 150, 170)):
     pygame.draw.rect(surf, fundo, r)
     pygame.draw.rect(surf, borda, r, width=2)
@@ -3979,7 +3749,6 @@ def mo_desenhar_etapa1(surf, cursor, mg):
     jogando = mg["fase"] == "jogando"
     arr = mg["arrasto"] if jogando else None
 
-    # grupos
     for z, (nome, cor, setores) in enumerate(MO_GRUPOS):
         r = mo_rect_zona(z)
         hover = arr is not None and r.collidepoint(cursor)
@@ -3989,7 +3758,6 @@ def mo_desenhar_etapa1(surf, cursor, mg):
         for s in range(len(setores)):
             pygame.draw.rect(surf, (52, 57, 76), mo_rect_vaga(z, s), width=1)
 
-    # dependências bagunçadas (somem quando os dois setores já estão organizados)
     restantes = 0
     for i, j in mg["bagunca"]:
         bi, bj = mg["blocos"][i], mg["blocos"][j]
@@ -3998,7 +3766,6 @@ def mo_desenhar_etapa1(surf, cursor, mg):
         restantes += 1
         pygame.draw.line(surf, (150, 60, 70), mo_rect_bloco(bi).center, mo_rect_bloco(bj).center, 1)
 
-    # setores
     for i in range(len(mg["blocos"])):
         pygame.draw.rect(surf, (48, 53, 70), mo_rect_pilha(i), width=1)
     for b in mg["blocos"]:
@@ -4012,7 +3779,6 @@ def mo_desenhar_etapa1(surf, cursor, mg):
             quente = jogando and arr is None and r.collidepoint(cursor)
             mo_desenhar_bloco(surf, b, r, COR_HOVER if quente else (70, 76, 98))
 
-    # contador de bagunça
     caixa = pygame.Rect(JANELA_P.left + 8, T + 304, JANELA_P.width - 16, 24)
     pygame.draw.rect(surf, (25, 28, 36), caixa)
     pygame.draw.rect(surf, COR_BORDA, caixa, width=1)
@@ -4029,16 +3795,13 @@ def mo_desenhar_etapa2(surf, cursor, mg):
     jogando = mg["fase"] == "jogando"
     arr = mg["arrasto"] if jogando else None
 
-    # conexões feitas (por baixo dos módulos)
     for (a, b) in mg["links"]:
         pygame.draw.line(surf, (255, 215, 90), MO_MOD_POS[a], MO_MOD_POS[b], 6)
         pygame.draw.line(surf, (255, 245, 170), MO_MOD_POS[a], MO_MOD_POS[b], 2)
 
-    # linha sendo arrastada (por baixo dos módulos)
     if arr:
         pygame.draw.line(surf, BRANCO, MO_MOD_POS[arr["origem"]], cursor, 3)
 
-    # módulos
     alvo = mo_modulo_em(cursor) if arr else None
     for g, (nome, cor, setores) in enumerate(MO_GRUPOS):
         r = mo_rect_modulo(g)
@@ -4052,7 +3815,6 @@ def mo_desenhar_etapa2(surf, cursor, mg):
         for k, setor in enumerate(setores):
             desenhar_texto(surf, fonte_micro, setor, (210, 215, 225), (r.left + 10, r.top + 30 + k * 15), "midleft")
 
-    # lista do que precisa trocar informações
     desenhar_texto(surf, fonte_micro, "Só estas trocas de informação são necessárias:", (255, 225, 90),
                    (JANELA_P.left + 10, T + 258), "midleft")
     for k, (par, motivo) in enumerate(mg["necessarias"]):
@@ -4094,11 +3856,7 @@ def desenhar_minigame_modular(surf, cursor, mg):
             f"1min30 e {MO_VIDAS} vidas. Grupo errado ou conexão desnecessária = -1 vida. Fechar (X) = desistir (50%)."])
     elif mg["fase"] == "fim":
         mg_desenhar_fim(surf, cursor, mg, "Colmeia modular!", "Colmeia desorganizada!")
-# ======================================================================
-# fim do minigame 10
-# ======================================================================
 
-# minigames de verdade já prontos: número do desafio -> funções do minigame
 MINIGAMES = {
     1: {"criar": criar_minigame_colmeia, "atualizar": atualizar_minigame_colmeia,
         "clicar": clicar_minigame_colmeia, "desenhar": desenhar_minigame_colmeia},
@@ -4126,9 +3884,7 @@ MINIGAMES = {
          "clicar": clicar_minigame_modular, "soltar": soltar_minigame_modular,
          "desenhar": desenhar_minigame_modular},
 }
-# Minigames com "soltar" usam arrastar e soltar (o jogo chama essa função quando o botão do mouse é solto).
 
-# ---------- HUD fora da tela do computador (tempo, energia e moedas) ----------
 def desenhar_hud(surf, minutos, energia, moedas):
     # canto superior esquerdo: horário e barra de energia
     p = PAINEL_TEMPO
@@ -4150,18 +3906,16 @@ def desenhar_hud(surf, minutos, energia, moedas):
     desenhar_texto(surf, fonte_hud_peq, f"{fmt_pct(energia)}%", BRANCO,
                    (barra.right + 10, barra.centery), "midleft")
 
-    # canto superior direito: moedas
     c = PAINEL_MOEDAS
     desenhar_painel(surf, c)
     surf.blit(icone_moeda, (c.left + 12, c.centery - icone_moeda.get_height() // 2))
     desenhar_texto(surf, fonte_hud, str(moedas), (255, 225, 90), (c.right - 14, c.centery), "midright")
 
-# ---------- Aviso de troca de dia / fim do jogo (tela escura) ----------
 COBERTURA = pygame.Surface((LARGURA, ALTURA))
 COBERTURA.fill((0, 0, 0))
 
 def desenhar_aviso(surf, aviso, decorrido):
-    alpha = min(200, int(200 * decorrido / 500))   # escurece aos poucos
+    alpha = min(200, int(200 * decorrido / 500))   
     COBERTURA.set_alpha(alpha)
     surf.blit(COBERTURA, (0, 0))
     if alpha < 200:
@@ -4175,31 +3929,30 @@ def desenhar_aviso(surf, aviso, decorrido):
         y += 40
     desenhar_texto(surf, fonte, aviso["rodape"], (170, 175, 190), (cx, y + 24), "center")
 
-# ---------- Estado do jogo ----------
-estado = "jogando"        # "jogando" | "aviso" (troca de dia) | "fim" (acabou o jogo)
+estado = "jogando"       
 aviso = None
 aviso_inicio = 0
-tela = "inicio"           # "inicio" | "pergunta" | "minigame"
+tela = "inicio"           
 lista_aberta = False
-detalhe_idx = None        # índice do desafio cuja descrição está aberta
-desafio_atual = None      # desafio escolhido no botão Selecionar
+detalhe_idx = None        
+desafio_atual = None      
 pergunta_layout = None
-erradas = set()           # alternativas já erradas neste desafio
+erradas = set()          
 acertou = False
 escolhida = None
-minigame = None           # partida do minigame em andamento (None = minigame provisório)
-minigame_api = None       # funções do minigame em andamento (criar/atualizar/clicar/desenhar)
+minigame = None          
+minigame_api = None       
 dia = 1
-minutos = 0               # minutos trabalhados no dia: 0 = 08:00 | 240 = 12:00 | 480 = 17:00
+minutos = 0               
 energia = ENERGIA_DIA1
 cafes_dia = 0
-cafe_popup_ate = 0        # até quando o café aparece na tela
+cafe_popup_ate = 0        
 cafe_popup_pct = 0
-toast_texto = ""          # aviso curto no topo da tela (vermelho = erro, verde = compra/almoço)
+toast_texto = ""          
 toast_ate = 0
 toast_verde = False
-shop_aberta = False       # janela da loja aberta
-shop_item = None          # índice do item da loja com os detalhes abertos
+shop_aberta = False      
+shop_item = None        
 
 def mostrar_toast(texto, verde=False, duracao=4000):
     global toast_texto, toast_ate, toast_verde
@@ -4214,9 +3967,9 @@ def comprar_item(item):
         mostrar_toast(motivo, verde=False, duracao=2500)
         return
     if item["id"] == "energetico":
-        energia = min(ENERGIA_MAX, energia + ENERGETICO_PCT)   # consumível: usa na hora
+        energia = min(ENERGIA_MAX, energia + ENERGETICO_PCT)   
     else:
-        compras[item["id"]] = True                             # permanente
+        compras[item["id"]] = True                          
     moedas_gastas += item["preco"]
     mostrar_toast(item["comprado"], verde=True)
 
@@ -4229,16 +3982,16 @@ def finalizar_desafio(ganho):
 
     d = desafio_atual
     if ganho > 0:
-        d["pontos"] = max(d["pontos"], ganho)      # nunca ganha pontos em duplicidade
+        d["pontos"] = max(d["pontos"], ganho)      
 
-    almoco = ALMOCO_PCT if compras["mes"] else 0   # compra do mês: energia ao passar das 12h
+    almoco = ALMOCO_PCT if compras["mes"] else 0 
     minutos, energia, cafes_dia, cafes_novos, fim_do_dia, ganhou_almoco = calcular_escolha(
         minutos, energia, cafes_dia, d["tempo_h"], d["energia"], almoco)
 
     tela = "inicio"
     minigame = None
     minigame_api = None
-    lista_aberta = ganho == 0                      # se errou, volta direto para a lista
+    lista_aberta = ganho == 0                      
     detalhe_idx = None
     agora = pygame.time.get_ticks()
 
@@ -4254,10 +4007,9 @@ def finalizar_desafio(ganho):
     todos_resolvidos = all(x["pontos"] >= PONTOS_DESAFIO for x in DESAFIOS)
     sem_opcoes = not any(x["pontos"] < PONTOS_DESAFIO and pode_fazer(x, minutos, energia)
                          for x in DESAFIOS)
-    fim_do_dia = fim_do_dia or sem_opcoes          # nada mais cabe: o dia acaba
+    fim_do_dia = fim_do_dia or sem_opcoes       
 
     if (fim_do_dia and dia >= DIAS_TOTAIS) or todos_resolvidos:
-        # a pontuação total é escondida: o jogador só vê se venceu ou perdeu
         venceu = round(pontuacao_total(), 6) >= PONTUACAO_VITORIA
         estado = "fim"
         aviso = {"titulo": "Fim do jogo",
@@ -4270,7 +4022,7 @@ def finalizar_desafio(ganho):
     elif fim_do_dia:
         dia_que_acabou = dia
         dia += 1
-        energia = energia_novo_dia(energia)        # dorme (+100%, máx. 150%) e perde 20% no deslocamento
+        energia = energia_novo_dia(energia)       
         minutos = 0
         cafes_dia = 0
         faltam = DIAS_TOTAIS - dia_que_acabou
@@ -4313,29 +4065,21 @@ def reiniciar_jogo():
     for d in DESAFIOS:
         d["pontos"] = 0
 
-# ======================================================================
-# TELA INICIAL, OPÇÕES, MÚSICA, HISTÓRIA E PAUSE
-# ======================================================================
-modo = "menu"             # "menu" (tela inicial) | "historia" (chefe explicando) | "jogo"
-opcoes_abertas = False    # janela de opções da tela inicial
+modo = "menu"             
+opcoes_abertas = False    
 arrastando_volume = False
 pausado = False
-hist_pag = 0              # página da história
-hist_chars = 0.0          # quantas letras da página já apareceram (efeito de digitação)
+hist_pag = 0              
+hist_chars = 0.0          
 
-# ---------- Música de fundo ----------
-# Se você colocar na pasta do jogo um arquivo chamado musica.mp3, musica.ogg ou musica.wav,
-# ele toca no lugar da música gerada pelo código.
-ARQUIVO_MUSICA_GERADA = "musica_beesiness.wav"   # criada na primeira vez que o jogo abre
+ARQUIVO_MUSICA_GERADA = "musica_beesiness.wav"   
 som_ligado = True
-volume = 0.5              # 0.0 a 1.0
+volume = 0.5             
 audio_ok = False
 
 MUSICA_BPM = 108
-# melodia: cada item é uma colcheia; "-" continua a nota anterior; "|" separa os compassos
 MUSICA_MELODIA = ("E5 - G5 - E5 D5 C5 - | C5 - E5 - A5 - G5 - | A5 - G5 F5 E5 - C5 - | D5 - G4 - B4 - D5 - | "
                   "E5 G5 C6 - B5 - G5 - | A5 - E5 - C5 - E5 - | F5 - A5 - G5 F5 E5 D5 | D5 - B4 - G4 - - -")
-# (baixo, notas do acorde) de cada compasso: C, Am, F, G (duas vezes)
 MUSICA_ACORDES = [("C3", ["C4", "E4", "G4"]), ("A2", ["A3", "C4", "E4"]),
                   ("F2", ["F3", "A3", "C4"]), ("G2", ["G3", "B3", "D4"])] * 2
 
@@ -4364,12 +4108,11 @@ def gerar_musica_wav(destino):
             fase = (i % periodo) / periodo
             if forma == "pulso":
                 v = 1.0 if fase < 0.25 else -1.0
-            else:                                   # triangular (mais suave)
+            else:                                   
                 v = 4 * abs(fase - 0.5) - 1
             env = min(1.0, i / ataque) * (1 - i / n)
             mix[i0 + i] += v * amp * env
 
-    # melodia
     i = 0
     while i < len(fichas):
         j = i + 1
@@ -4378,7 +4121,6 @@ def gerar_musica_wav(destino):
         if fichas[i] != "-":
             tocar(i * colcheia, (j - i) * colcheia * 0.95, freq_nota(fichas[i]), 0.10, "pulso")
         i = j
-    # baixo (semínimas) e arpejo (colcheias)
     for c, (baixo, acorde) in enumerate(MUSICA_ACORDES):
         inicio_c = c * 8 * colcheia
         for k in range(4):
@@ -4422,7 +4164,7 @@ def iniciar_musica():
                 pygame.display.flip()
                 try:
                     gerar_musica_wav(caminho)
-                except OSError:                     # pasta sem permissão: gera só na memória
+                except OSError:                     
                     import io
                     caminho = io.BytesIO()
                     gerar_musica_wav(caminho)
@@ -4434,27 +4176,21 @@ def iniciar_musica():
     except (pygame.error, OSError) as e:
         print("Não foi possível tocar a música:", e)
 
-# ---------- Abelhas de terno (mascote e chefe) ----------
 def criar_abelha_terno(terno, gravata, velha=False, escala=4):
     """Abelha de terno e gravata em pixel art (desenhada em 32x38 e ampliada)."""
     m = pygame.Surface((32, 38), pygame.SRCALPHA)
     preto = (30, 25, 20)
     escuro = tuple(max(0, c - 40) for c in terno)
     amarelo = (235, 190, 70) if velha else (250, 200, 50)
-    # asas
     for ax in (1, 20):
         pygame.draw.ellipse(m, (205, 232, 255), (ax, 14, 11, 9))
         pygame.draw.ellipse(m, (150, 190, 230), (ax, 14, 11, 9), 1)
-    # pernas
     pygame.draw.rect(m, preto, (12, 34, 3, 3))
     pygame.draw.rect(m, preto, (17, 34, 3, 3))
-    # corpo com o terno
     pygame.draw.ellipse(m, terno, (8, 18, 16, 18))
     pygame.draw.ellipse(m, escuro, (8, 18, 16, 18), 1)
-    # mãos
     pygame.draw.rect(m, amarelo, (7, 27, 3, 3))
     pygame.draw.rect(m, amarelo, (22, 27, 3, 3))
-    # camisa, lapelas, gravata e botões
     pygame.draw.polygon(m, (245, 245, 250), [(12, 19), (20, 19), (16, 28)])
     pygame.draw.line(m, escuro, (12, 19), (15, 27))
     pygame.draw.line(m, escuro, (20, 19), (17, 27))
@@ -4462,46 +4198,43 @@ def criar_abelha_terno(terno, gravata, velha=False, escala=4):
     pygame.draw.polygon(m, gravata, [(15, 21), (16, 21), (18, 27), (16, 29), (14, 27)])
     m.set_at((16, 31), escuro)
     m.set_at((16, 33), escuro)
-    # cabeça e antenas
     pygame.draw.line(m, preto, (13, 6), (10, 1))
     pygame.draw.line(m, preto, (19, 6), (22, 1))
     pygame.draw.rect(m, preto, (9, 0, 2, 2))
     pygame.draw.rect(m, preto, (22, 0, 2, 2))
     pygame.draw.ellipse(m, amarelo, (8, 4, 16, 15))
     pygame.draw.ellipse(m, (130, 80, 20), (8, 4, 16, 15), 1)
-    # olhos
     pygame.draw.rect(m, preto, (12, 9, 2, 3))
     pygame.draw.rect(m, preto, (18, 9, 2, 3))
     m.set_at((12, 9), (255, 255, 255))
     m.set_at((18, 9), (255, 255, 255))
     if velha:
         branco = (240, 240, 240)
-        pygame.draw.circle(m, (60, 60, 70), (13, 10), 3, 1)       # óculos
+        pygame.draw.circle(m, (60, 60, 70), (13, 10), 3, 1)   
         pygame.draw.circle(m, (60, 60, 70), (19, 10), 3, 1)
         pygame.draw.line(m, (60, 60, 70), (15, 10), (17, 10))
-        pygame.draw.line(m, branco, (11, 6), (14, 6))             # sobrancelhas
+        pygame.draw.line(m, branco, (11, 6), (14, 6))            
         pygame.draw.line(m, branco, (18, 6), (21, 6))
-        pygame.draw.rect(m, branco, (13, 14, 6, 2))               # bigode
+        pygame.draw.rect(m, branco, (13, 14, 6, 2))             
         m.set_at((12, 15), branco)
         m.set_at((19, 15), branco)
-        for p in ((15, 4), (16, 3), (17, 4)):                     # topete branco
+        for p in ((15, 4), (16, 3), (17, 4)):                  
             m.set_at(p, branco)
     else:
-        for p in ((14, 14), (15, 15), (16, 15), (17, 14)):        # sorriso
+        for p in ((14, 14), (15, 15), (16, 15), (17, 14)):        
             m.set_at(p, preto)
-        m.set_at((11, 13), (240, 140, 120))                       # bochechas
+        m.set_at((11, 13), (240, 140, 120))                     
         m.set_at((21, 13), (240, 140, 120))
     return pygame.transform.scale(m, (32 * escala, 38 * escala))
 
 img_mascote = criar_abelha_terno((120, 72, 36), (220, 40, 40), escala=4)
 img_chefe = criar_abelha_terno((80, 80, 95), (170, 40, 50), velha=True, escala=4)
 
-# ---------- Tela inicial ----------
 def criar_fundo_favos():
     """Favos de mel em tons de amarelo e marrom (pixel art: desenhado pequeno e ampliado 4x)."""
     m = pygame.Surface((LARGURA // 4, ALTURA // 4))
     m.fill((90, 55, 20))
-    sorteio = random.Random(7)                 # sempre o mesmo desenho
+    sorteio = random.Random(7)                 
     cores = [(245, 190, 50), (235, 170, 40), (220, 150, 35), (200, 130, 30), (150, 95, 30), (120, 75, 25)]
     r = 8
     larg, alt = math.sqrt(3) * r, 1.5 * r
@@ -4562,7 +4295,6 @@ def desenhar_menu(surf, mouse, agora):
     surf.blit(fundo_favos, (0, 0))
     surf.blit(ESCURECER_MENU, (0, 0))
 
-    # abelhinhas voando ao fundo
     t = agora / 1000
     for k, (vel, base, fase) in enumerate([(70, 250, 0), (95, 560, 2), (55, 640, 4), (80, 300, 1)]):
         x = (t * vel + k * 330) % (LARGURA + 120) - 60
@@ -4570,7 +4302,6 @@ def desenhar_menu(surf, mouse, agora):
         spr = SPRITES_DIR["abelha"]
         surf.blit(spr, spr.get_rect(center=(int(x), int(y))))
 
-    # título com a abelha de terno ao lado
     largura_titulo = fonte_logo.size("Beesiness")[0]
     total = img_mascote.get_width() + 30 + largura_titulo
     x0 = (LARGURA - total) // 2
@@ -4593,7 +4324,6 @@ def desenhar_opcoes(surf, mouse):
     pygame.draw.rect(surf, (250, 195, 60), p, width=4)
     desenhar_texto(surf, fonte_hud, "Opções", (255, 225, 110), (p.centerx, p.top + 38), "center", sombra=(60, 35, 10))
 
-    # som ligado / desligado
     pygame.draw.rect(surf, (40, 25, 10), CHECK_SOM)
     pygame.draw.rect(surf, (250, 195, 60), CHECK_SOM, width=3)
     if som_ligado:
@@ -4602,7 +4332,6 @@ def desenhar_opcoes(surf, mouse):
     desenhar_texto(surf, fonte, "Som " + ("ligado" if som_ligado else "desligado"), (255, 235, 150),
                    (CHECK_SOM.right + 16, CHECK_SOM.centery), "midleft")
 
-    # volume
     ativo = som_ligado
     desenhar_texto(surf, fonte, "Volume", (255, 235, 150) if ativo else (170, 140, 110),
                    (BARRA_VOL.left, BARRA_VOL.top - 26), "midleft")
@@ -4630,7 +4359,7 @@ def tratar_evento_menu(ev, mouse):
     global modo, opcoes_abertas, arrastando_volume, som_ligado, hist_pag, hist_chars
     if opcoes_abertas:
         if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
-            if CHECK_SOM.inflate(220, 10).collidepoint(mouse):          # caixinha ou o texto ao lado
+            if CHECK_SOM.inflate(220, 10).collidepoint(mouse):          
                 som_ligado = not som_ligado
                 aplicar_volume()
             elif BARRA_VOL.inflate(24, 30).collidepoint(mouse):
@@ -4658,7 +4387,6 @@ def tratar_evento_menu(ev, mouse):
                     return False
     return True
 
-# ---------- História (o chefe explica o trabalho) ----------
 NOME_CHEFE = "Seu Abelardo, o chefe"
 HISTORIA = [
     "Bzzz... Olá! Seja bem-vindo à Beesiness! Eu sou o Seu Abelardo, dono desta empresa há mais de quarenta primaveras.",
@@ -4668,7 +4396,7 @@ HISTORIA = [
     "Cada problema tem uma pergunta e um minigame. Cada tarefa gasta tempo e energia, então escolha bem! Com as moedas que ganhar, pode comprar itens no Shop.",
     "Seu objetivo: concluir pelo menos 75% das tarefas até o fim do quinto dia. Assim a colmeia volta a funcionar. Conto com você! Bzzz!",
 ]
-HIST_VEL = 45             # letras por segundo
+HIST_VEL = 45          
 CAIXA_HIST = pygame.Rect(0, ALTURA - 200, LARGURA, 200)
 RETRATO_HIST = pygame.Rect(24, CAIXA_HIST.top + 18, 150, 164)
 ESCURECER_HIST = pygame.Surface((LARGURA, CAIXA_HIST.top), pygame.SRCALPHA)
@@ -4692,12 +4420,10 @@ def desenhar_historia(surf, agora):
     pygame.draw.rect(surf, (250, 195, 60), c, width=4)
     pygame.draw.rect(surf, (120, 72, 36), c.inflate(-12, -12), width=2)
 
-    # retrato do chefe
     pygame.draw.rect(surf, (140, 200, 235), RETRATO_HIST)
     pygame.draw.rect(surf, (250, 195, 60), RETRATO_HIST, width=3)
     surf.blit(img_chefe, img_chefe.get_rect(midbottom=(RETRATO_HIST.centerx, RETRATO_HIST.bottom + 4)))
 
-    # nome e fala (aparece letra por letra)
     x = RETRATO_HIST.right + 26
     desenhar_texto(surf, fonte_titulo, NOME_CHEFE, (255, 225, 90), (x, c.top + 22), sombra=(20, 12, 4))
     texto = HISTORIA[hist_pag][:int(hist_chars)]
@@ -4711,7 +4437,6 @@ def desenhar_historia(surf, agora):
         dica = "Clique para começar  >" if hist_pag == len(HISTORIA) - 1 else "Clique para continuar  >"
         desenhar_texto(surf, fonte_peq, dica, (255, 225, 90), (c.right - 26, c.bottom - 24), "midright")
 
-# ---------- Pause ----------
 BOTAO_PLAY = pygame.Rect(0, 0, 140, 140)
 BOTAO_PLAY.center = (LARGURA // 2, ALTURA // 2 + 20)
 ESCURECER_PAUSA = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
@@ -4738,9 +4463,6 @@ def desenhar_pausa(surf, mouse):
     desenhar_texto(surf, fonte, "Clique na seta para continuar", (220, 220, 230),
                    (LARGURA // 2, b.bottom + 40), "center")
 
-# ======================================================================
-# LOOP PRINCIPAL
-# ======================================================================
 iniciar_musica()
 dt = 0.0
 rodando = True
@@ -4748,7 +4470,6 @@ while rodando:
     agora = pygame.time.get_ticks()
     mouse_real = pygame.mouse.get_pos()
 
-    # ---------- Tela inicial ----------
     if modo == "menu":
         pygame.mouse.set_visible(True)
         for ev in pygame.event.get():
@@ -4761,7 +4482,6 @@ while rodando:
 
     dentro = TELA_PC.collidepoint(mouse_real)
     cursor = posicao_virtual()
-    # esconde o mouse real só dentro da tela do computador (e quando nada está por cima)
     pygame.mouse.set_visible(pausado or modo == "historia" or not dentro)
 
     for ev in pygame.event.get():
@@ -4769,13 +4489,11 @@ while rodando:
             rodando = False
 
         elif pausado:
-            # pausado: só a seta (ou a tecla P) volta ao jogo
             clicou_play = ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and BOTAO_PLAY.collidepoint(mouse_real)
             if clicou_play or (ev.type == pygame.KEYDOWN and ev.key == pygame.K_p):
                 pausado = False
 
         elif modo == "historia":
-            # história: clique, Enter ou Espaço avança
             clicou = ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1
             tecla = ev.type == pygame.KEYDOWN and ev.key in (pygame.K_RETURN, pygame.K_SPACE)
             if clicou or tecla:
@@ -4786,17 +4504,15 @@ while rodando:
             pausado = True
 
         elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_r:
-            reiniciar_jogo()      # só para testes: recomeça o jogo
+            reiniciar_jogo()      
 
         elif estado == "aviso":
-            # tela escura: qualquer clique, Enter ou Espaço continua
             clicou = ev.type == pygame.MOUSEBUTTONDOWN
             tecla = ev.type == pygame.KEYDOWN and ev.key in (pygame.K_RETURN, pygame.K_SPACE)
             if (clicou or tecla) and agora - aviso_inicio > 700:
                 estado = "jogando"
 
         elif estado == "fim":
-            # acabou o jogo: R joga de novo, M volta para a tela inicial
             if ev.type == pygame.KEYDOWN and ev.key == pygame.K_m:
                 modo = "menu"
 
@@ -4841,7 +4557,7 @@ while rodando:
                             acertou = True
                             escolhida = i
                         else:
-                            finalizar_desafio(0)     # errou: perde tempo e energia
+                            finalizar_desafio(0)     
                         break
 
         elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and dentro and tela == "minigame":
@@ -4856,12 +4572,12 @@ while rodando:
 
         elif ev.type == pygame.MOUSEBUTTONDOWN and dentro and tela == "inicio":
             if ev.button == 1:  # botão esquerdo
-                if shop_item is not None:                 # detalhes de um item da loja
+                if shop_item is not None:                
                     if FECHAR_DET_SHOP.collidepoint(cursor):
                         shop_item = None
                     elif BOTAO_COMPRAR.collidepoint(cursor):
                         comprar_item(LOJA[shop_item])
-                elif shop_aberta:                         # janela da loja
+                elif shop_aberta:                         
                     if FECHAR_SHOP.collidepoint(cursor):
                         shop_aberta = False
                     else:
@@ -4901,22 +4617,19 @@ while rodando:
                         if rect_linha(i).collidepoint(cursor):
                             detalhe_idx = i
 
-    # ---------- Atualização (nada anda enquanto está pausado) ----------
     if not pausado:
         if modo == "historia" and hist_pag < len(HISTORIA):
             hist_chars = min(len(HISTORIA[hist_pag]), hist_chars + HIST_VEL * dt)
         if modo == "jogo" and estado == "jogando" and tela == "minigame" and minigame is not None:
             minigame_api["atualizar"](minigame, dt)
 
-    # ---------- Desenho ----------
     janela.blit(fundo_cenario, (0, 0))
 
-    janela.set_clip(TELA_PC)  # tudo da tela do computador fica dentro do retângulo
+    janela.set_clip(TELA_PC)  
     janela.blit(fundo_tela, TELA_PC.topleft)
     desenhar_barra_tarefas(janela)
     desenhar_indicador_dia(janela, dia)
 
-    # sem destaque nos ícones quando há uma janela aberta por cima
     sobre_janela = (tela != "inicio" or detalhe_idx is not None or shop_aberta
                     or (lista_aberta and LISTA.collidepoint(cursor)))
     cursor_apps = (-1, -1) if sobre_janela else cursor
@@ -4929,7 +4642,6 @@ while rodando:
     if agora < cafe_popup_ate:
         desenhar_cafe(janela, cafe_popup_pct)
 
-    # janelas
     if tela == "inicio":
         cursor_lista = cursor if detalhe_idx is None else (-1, -1)  # sem hover na lista se o detalhe está aberto
         if lista_aberta:
@@ -4948,10 +4660,9 @@ while rodando:
         else:
             desenhar_minigame(janela, cursor, desafio_atual)
 
-    if agora < toast_ate:                     # por cima das janelas, para sempre aparecer
+    if agora < toast_ate:                     
         desenhar_toast(janela, toast_texto, toast_verde)
 
-    # cursor virtual
     if img_cursor:
         janela.blit(img_cursor, cursor)
     else:
@@ -4959,12 +4670,10 @@ while rodando:
         pygame.draw.polygon(janela, BRANCO, [(x, y), (x, y + 18), (x + 12, y + 13)])
     janela.set_clip(None)
 
-    # HUD fora da tela do computador
     desenhar_hud(janela, minutos, energia, moedas_disponiveis())
     if modo == "jogo":
         desenhar_botao_pause(janela, not pausado and BOTAO_PAUSE.collidepoint(mouse_real))
 
-    # tela escura com o aviso de dias
     if estado != "jogando":
         desenhar_aviso(janela, aviso, agora - aviso_inicio)
 
